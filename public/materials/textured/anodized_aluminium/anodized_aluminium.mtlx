@@ -1,0 +1,54 @@
+<?xml version="1.0"?>
+<materialx version="1.39" colorspace="lin_rec709">
+  <!-- Blue Anodized Aluminium: textures from ambientCG Metal009 (https://ambientcg.com/view?id=Metal009), CC0 1.0.
+       OpenPBR parameters authored for the OpenPBR viewer. Colors are linear Rec.709; color textures are sRGB-encoded. -->
+  <open_pbr_surface name="SR_anodized_aluminium" type="surfaceshader">
+    <input name="base_metalness" type="float" value="1" />
+    <input name="specular_color" type="color3" value="0.8829, 0.9037, 0.9315" />
+    <input name="specular_roughness_anisotropy" type="float" value="0.6" />
+    <input name="coat_weight" type="float" value="1" />
+    <input name="coat_color" type="color3" value="0.05, 0.17, 0.62" />
+    <input name="coat_roughness" type="float" value="0.22" />
+    <input name="coat_ior" type="float" value="1.65" />
+    <input name="base_color" type="color3" nodegraph="NG_anodized_aluminium" output="out_base_color" />
+    <input name="specular_roughness" type="float" nodegraph="NG_anodized_aluminium" output="out_specular_roughness" />
+    <input name="geometry_normal" type="vector3" nodegraph="NG_anodized_aluminium" output="out_geometry_normal" />
+    <input name="geometry_coat_normal" type="vector3" nodegraph="NG_anodized_aluminium" output="out_geometry_coat_normal" />
+  </open_pbr_surface>
+  <surfacematerial name="anodized_aluminium" type="material">
+    <input name="surfaceshader" type="surfaceshader" nodename="SR_anodized_aluminium" />
+  </surfacematerial>
+  <nodegraph name="NG_anodized_aluminium">
+    <texcoord name="texcoord" type="vector2" />
+    <place2d name="place" type="vector2">
+      <input name="texcoord" type="vector2" nodename="texcoord" />
+      <input name="scale" type="vector2" value="0.6667, 0.6667" />
+    </place2d>
+    <image name="tex_base_color" type="color3">
+      <input name="file" type="filename" value="anodized_aluminium_color.jpg" colorspace="srgb_texture" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <output name="out_base_color" type="color3" nodename="tex_base_color" />
+    <image name="tex_specular_roughness" type="float">
+      <input name="file" type="filename" value="anodized_aluminium_roughness.jpg" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <output name="out_specular_roughness" type="float" nodename="tex_specular_roughness" />
+    <image name="tex_geometry_normal" type="vector3">
+      <input name="file" type="filename" value="anodized_aluminium_normal.jpg" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <normalmap name="nmap_geometry_normal" type="vector3">
+      <input name="in" type="vector3" nodename="tex_geometry_normal" />
+    </normalmap>
+    <output name="out_geometry_normal" type="vector3" nodename="nmap_geometry_normal" />
+    <image name="tex_geometry_coat_normal" type="vector3">
+      <input name="file" type="filename" value="anodized_aluminium_normal.jpg" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <normalmap name="nmap_geometry_coat_normal" type="vector3">
+      <input name="in" type="vector3" nodename="tex_geometry_coat_normal" />
+    </normalmap>
+    <output name="out_geometry_coat_normal" type="vector3" nodename="nmap_geometry_coat_normal" />
+  </nodegraph>
+</materialx>

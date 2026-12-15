@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<materialx version="1.39" colorspace="lin_rec709">
+  <!-- Carrara Marble: textures from ambientCG Marble012 (https://ambientcg.com/view?id=Marble012), CC0 1.0.
+       OpenPBR parameters authored for the OpenPBR viewer. Colors are linear Rec.709; color textures are sRGB-encoded. -->
+  <open_pbr_surface name="SR_carrara_marble" type="surfaceshader">
+    <input name="subsurface_weight" type="float" value="1" />
+    <input name="subsurface_radius" type="float" value="0.4" />
+    <input name="subsurface_radius_scale" type="color3" value="1, 0.95, 0.85" />
+    <input name="specular_ior" type="float" value="1.57" />
+    <input name="base_color" type="color3" value="0.85, 0.85, 0.85" />
+    <input name="subsurface_color" type="color3" nodegraph="NG_carrara_marble" output="out_subsurface_color" />
+    <input name="specular_roughness" type="float" nodegraph="NG_carrara_marble" output="out_specular_roughness" />
+  </open_pbr_surface>
+  <surfacematerial name="carrara_marble" type="material">
+    <input name="surfaceshader" type="surfaceshader" nodename="SR_carrara_marble" />
+  </surfacematerial>
+  <nodegraph name="NG_carrara_marble">
+    <texcoord name="texcoord" type="vector2" />
+    <place2d name="place" type="vector2">
+      <input name="texcoord" type="vector2" nodename="texcoord" />
+      <input name="scale" type="vector2" value="1.25, 1.25" />
+    </place2d>
+    <image name="tex_subsurface_color" type="color3">
+      <input name="file" type="filename" value="carrara_marble_subsurface.jpg" colorspace="srgb_texture" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <output name="out_subsurface_color" type="color3" nodename="tex_subsurface_color" />
+    <image name="tex_specular_roughness" type="float">
+      <input name="file" type="filename" value="carrara_marble_roughness.jpg" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <output name="out_specular_roughness" type="float" nodename="tex_specular_roughness" />
+  </nodegraph>
+</materialx>

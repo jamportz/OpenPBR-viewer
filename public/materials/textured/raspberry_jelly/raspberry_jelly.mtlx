@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<materialx version="1.39" colorspace="lin_rec709">
+  <!-- Raspberry Jelly: procedural textures made for the viewer.
+       OpenPBR parameters authored for the OpenPBR viewer. Colors are linear Rec.709; color textures are sRGB-encoded. -->
+  <open_pbr_surface name="SR_raspberry_jelly" type="surfaceshader">
+    <input name="transmission_weight" type="float" value="1" />
+    <input name="specular_ior" type="float" value="1.36" />
+    <input name="specular_roughness" type="float" value="0.05" />
+    <input name="transmission_color" type="color3" value="0.8, 0.1, 0.16" />
+    <input name="transmission_depth" type="float" value="1" />
+    <input name="transmission_scatter" type="color3" value="0.3, 0.3, 0.3" />
+  </open_pbr_surface>
+  <surfacematerial name="raspberry_jelly" type="material">
+    <input name="surfaceshader" type="surfaceshader" nodename="SR_raspberry_jelly" />
+  </surfacematerial>
+</materialx>

@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<materialx version="1.39" colorspace="lin_rec709">
+  <!-- Rose Petal (thin-walled): procedural textures made for the viewer.
+       OpenPBR parameters authored for the OpenPBR viewer. Colors are linear Rec.709; color textures are sRGB-encoded. -->
+  <open_pbr_surface name="SR_rose_petal" type="surfaceshader">
+    <input name="geometry_thin_walled" type="boolean" value="true" />
+    <input name="subsurface_weight" type="float" value="1" />
+    <input name="specular_ior" type="float" value="1.45" />
+    <input name="specular_roughness" type="float" value="0.5" />
+    <input name="fuzz_weight" type="float" value="0.7" />
+    <input name="fuzz_color" type="color3" value="0.75, 0.18, 0.22" />
+    <input name="fuzz_roughness" type="float" value="0.5" />
+    <input name="subsurface_color" type="color3" nodegraph="NG_rose_petal" output="out_subsurface_color" />
+    <input name="base_color" type="color3" nodegraph="NG_rose_petal" output="out_base_color" />
+    <input name="geometry_normal" type="vector3" nodegraph="NG_rose_petal" output="out_geometry_normal" />
+  </open_pbr_surface>
+  <surfacematerial name="rose_petal" type="material">
+    <input name="surfaceshader" type="surfaceshader" nodename="SR_rose_petal" />
+  </surfacematerial>
+  <nodegraph name="NG_rose_petal">
+    <texcoord name="texcoord" type="vector2" />
+    <place2d name="place" type="vector2">
+      <input name="texcoord" type="vector2" nodename="texcoord" />
+      <input name="scale" type="vector2" value="0.08, 0.08" />
+    </place2d>
+    <image name="tex_subsurface_color" type="color3">
+      <input name="file" type="filename" value="rose_petal_subsurface.jpg" colorspace="srgb_texture" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <output name="out_subsurface_color" type="color3" nodename="tex_subsurface_color" />
+    <image name="tex_base_color" type="color3">
+      <input name="file" type="filename" value="rose_petal_subsurface.jpg" colorspace="srgb_texture" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <output name="out_base_color" type="color3" nodename="tex_base_color" />
+    <image name="tex_geometry_normal" type="vector3">
+      <input name="file" type="filename" value="rose_petal_normal.jpg" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <normalmap name="nmap_geometry_normal" type="vector3">
+      <input name="in" type="vector3" nodename="tex_geometry_normal" />
+    </normalmap>
+    <output name="out_geometry_normal" type="vector3" nodename="nmap_geometry_normal" />
+  </nodegraph>
+</materialx>

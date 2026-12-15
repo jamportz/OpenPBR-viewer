@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<materialx version="1.39" colorspace="lin_rec709">
+  <!-- Jade: textures from ambientCG Marble012 (https://ambientcg.com/view?id=Marble012), CC0 1.0.
+       OpenPBR parameters authored for the OpenPBR viewer. Colors are linear Rec.709; color textures are sRGB-encoded. -->
+  <open_pbr_surface name="SR_jade" type="surfaceshader">
+    <input name="subsurface_weight" type="float" value="1" />
+    <input name="subsurface_radius" type="float" value="0.6" />
+    <input name="subsurface_radius_scale" type="color3" value="0.6, 1, 0.7" />
+    <input name="specular_ior" type="float" value="1.62" />
+    <input name="specular_roughness" type="float" value="0.06" />
+    <input name="base_color" type="color3" value="0.2, 0.5, 0.25" />
+    <input name="subsurface_color" type="color3" nodegraph="NG_jade" output="out_subsurface_color" />
+  </open_pbr_surface>
+  <surfacematerial name="jade" type="material">
+    <input name="surfaceshader" type="surfaceshader" nodename="SR_jade" />
+  </surfacematerial>
+  <nodegraph name="NG_jade">
+    <texcoord name="texcoord" type="vector2" />
+    <place2d name="place" type="vector2">
+      <input name="texcoord" type="vector2" nodename="texcoord" />
+      <input name="scale" type="vector2" value="1.25, 1.25" />
+    </place2d>
+    <image name="tex_subsurface_color" type="color3">
+      <input name="file" type="filename" value="jade_subsurface.jpg" colorspace="srgb_texture" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <output name="out_subsurface_color" type="color3" nodename="tex_subsurface_color" />
+  </nodegraph>
+</materialx>

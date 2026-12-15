@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<materialx version="1.39" colorspace="lin_rec709">
+  <!-- Pearl White Paint: procedural textures made for the viewer.
+       OpenPBR parameters authored for the OpenPBR viewer. Colors are linear Rec.709; color textures are sRGB-encoded. -->
+  <open_pbr_surface name="SR_pearlescent_paint" type="surfaceshader">
+    <input name="base_color" type="color3" value="0.86, 0.86, 0.85" />
+    <input name="specular_ior" type="float" value="1.5" />
+    <input name="specular_roughness" type="float" value="0.25" />
+    <input name="thin_film_weight" type="float" value="1" />
+    <input name="thin_film_ior" type="float" value="2.4" />
+    <input name="coat_weight" type="float" value="1" />
+    <input name="coat_roughness" type="float" value="0" />
+    <input name="coat_ior" type="float" value="1.5" />
+    <input name="geometry_normal" type="vector3" nodegraph="NG_pearlescent_paint" output="out_geometry_normal" />
+    <input name="thin_film_thickness" type="float" nodegraph="NG_pearlescent_paint" output="out_thin_film_thickness" />
+  </open_pbr_surface>
+  <surfacematerial name="pearlescent_paint" type="material">
+    <input name="surfaceshader" type="surfaceshader" nodename="SR_pearlescent_paint" />
+  </surfacematerial>
+  <nodegraph name="NG_pearlescent_paint">
+    <texcoord name="texcoord" type="vector2" />
+    <place2d name="place" type="vector2">
+      <input name="texcoord" type="vector2" nodename="texcoord" />
+      <input name="scale" type="vector2" value="0.25, 0.25" />
+    </place2d>
+    <image name="tex_geometry_normal" type="vector3">
+      <input name="file" type="filename" value="pearlescent_paint_normal.jpg" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <normalmap name="nmap_geometry_normal" type="vector3">
+      <input name="in" type="vector3" nodename="tex_geometry_normal" />
+    </normalmap>
+    <output name="out_geometry_normal" type="vector3" nodename="nmap_geometry_normal" />
+    <image name="tex_thin_film_thickness" type="float">
+      <input name="file" type="filename" value="pearlescent_paint_film_thickness.jpg" />
+      <input name="texcoord" type="vector2" nodename="texcoord" />
+    </image>
+    <multiply name="mul_thin_film_thickness" type="float">
+      <input name="in1" type="float" nodename="tex_thin_film_thickness" />
+      <input name="in2" type="float" value="0.16" />
+    </multiply>
+    <output name="out_thin_film_thickness" type="float" nodename="mul_thin_film_thickness" />
+  </nodegraph>
+</materialx>

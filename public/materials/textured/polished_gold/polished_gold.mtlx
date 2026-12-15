@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<materialx version="1.39" colorspace="lin_rec709">
+  <!-- Polished Gold (fingerprints): textures from ambientCG Fingerprints002 (https://ambientcg.com/view?id=Fingerprints002), CC0 1.0.
+       OpenPBR parameters authored for the OpenPBR viewer. Colors are linear Rec.709; color textures are sRGB-encoded. -->
+  <open_pbr_surface name="SR_polished_gold" type="surfaceshader">
+    <input name="base_metalness" type="float" value="1" />
+    <input name="base_color" type="color3" value="1, 0.766, 0.336" />
+    <input name="specular_color" type="color3" value="0.9831, 0.9999, 0.9945" />
+    <input name="specular_roughness" type="float" nodegraph="NG_polished_gold" output="out_specular_roughness" />
+  </open_pbr_surface>
+  <surfacematerial name="polished_gold" type="material">
+    <input name="surfaceshader" type="surfaceshader" nodename="SR_polished_gold" />
+  </surfacematerial>
+  <nodegraph name="NG_polished_gold">
+    <texcoord name="texcoord" type="vector2" />
+    <place2d name="place" type="vector2">
+      <input name="texcoord" type="vector2" nodename="texcoord" />
+      <input name="scale" type="vector2" value="0.6667, 0.6667" />
+    </place2d>
+    <image name="tex_specular_roughness" type="float">
+      <input name="file" type="filename" value="polished_gold_roughness.jpg" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <output name="out_specular_roughness" type="float" nodename="tex_specular_roughness" />
+  </nodegraph>
+</materialx>

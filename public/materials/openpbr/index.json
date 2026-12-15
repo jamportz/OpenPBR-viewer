@@ -1,0 +1,421 @@
+{
+ "source": "https://github.com/AcademySoftwareFoundation/OpenPBR (branch dev_1.2, examples/)",
+ "license": "Apache-2.0",
+ "materials": [
+  {
+   "file": "open_pbr_aluminum_brushed.mtlx",
+   "name": "Aluminum Brushed",
+   "category": "Metals"
+  },
+  {
+   "file": "open_pbr_beryllium.mtlx",
+   "name": "Beryllium",
+   "category": "Metals"
+  },
+  {
+   "file": "open_pbr_blackboard.mtlx",
+   "name": "Blackboard",
+   "category": "Other dielectrics"
+  },
+  {
+   "file": "open_pbr_blood.mtlx",
+   "name": "Blood",
+   "category": "Skin & biological"
+  },
+  {
+   "file": "open_pbr_brass.mtlx",
+   "name": "Brass",
+   "category": "Metals"
+  },
+  {
+   "file": "open_pbr_brick.mtlx",
+   "name": "Brick",
+   "category": "Other dielectrics"
+  },
+  {
+   "file": "open_pbr_carpaint.mtlx",
+   "name": "Car Paint",
+   "category": "Plastics & paints"
+  },
+  {
+   "file": "open_pbr_cesium.mtlx",
+   "name": "Cesium",
+   "category": "Metals"
+  },
+  {
+   "file": "open_pbr_charcoal.mtlx",
+   "name": "Charcoal",
+   "category": "Other dielectrics"
+  },
+  {
+   "file": "open_pbr_chocolate.mtlx",
+   "name": "Chocolate",
+   "category": "Subsurface"
+  },
+  {
+   "file": "open_pbr_chromium.mtlx",
+   "name": "Chromium",
+   "category": "Metals"
+  },
+  {
+   "file": "open_pbr_cobalt.mtlx",
+   "name": "Cobalt",
+   "category": "Metals"
+  },
+  {
+   "file": "open_pbr_coffee.mtlx",
+   "name": "Coffee",
+   "category": "Transparent & liquids"
+  },
+  {
+   "file": "open_pbr_concrete.mtlx",
+   "name": "Concrete",
+   "category": "Other dielectrics"
+  },
+  {
+   "file": "open_pbr_cooking_oil.mtlx",
+   "name": "Cooking Oil",
+   "category": "Transparent & liquids"
+  },
+  {
+   "file": "open_pbr_copper.mtlx",
+   "name": "Copper",
+   "category": "Metals"
+  },
+  {
+   "file": "open_pbr_default.mtlx",
+   "name": "Default",
+   "category": "Other dielectrics"
+  },
+  {
+   "file": "open_pbr_diamond.mtlx",
+   "name": "Diamond",
+   "category": "Transparent & liquids"
+  },
+  {
+   "file": "open_pbr_egg_shell.mtlx",
+   "name": "Egg Shell",
+   "category": "Other dielectrics"
+  },
+  {
+   "file": "open_pbr_eye_cornea.mtlx",
+   "name": "Eye cornea",
+   "category": "Skin & biological"
+  },
+  {
+   "file": "open_pbr_eye_lens.mtlx",
+   "name": "Eye lens",
+   "category": "Skin & biological"
+  },
+  {
+   "file": "open_pbr_eye_sclera.mtlx",
+   "name": "Eye sclera",
+   "category": "Skin & biological"
+  },
+  {
+   "file": "open_pbr_gasoline.mtlx",
+   "name": "Gasoline",
+   "category": "Transparent & liquids"
+  },
+  {
+   "file": "open_pbr_germanium.mtlx",
+   "name": "Germanium",
+   "category": "Metals"
+  },
+  {
+   "file": "open_pbr_glass.mtlx",
+   "name": "Glass",
+   "category": "Transparent & liquids"
+  },
+  {
+   "file": "open_pbr_gold.mtlx",
+   "name": "Gold",
+   "category": "Metals"
+  },
+  {
+   "file": "open_pbr_gray_card.mtlx",
+   "name": "Gray Card",
+   "category": "Other dielectrics"
+  },
+  {
+   "file": "open_pbr_honey_crystallized.mtlx",
+   "name": "Honey crystallized",
+   "category": "Subsurface"
+  },
+  {
+   "file": "open_pbr_honey_liquid.mtlx",
+   "name": "Honey liquid",
+   "category": "Transparent & liquids"
+  },
+  {
+   "file": "open_pbr_ice.mtlx",
+   "name": "Ice",
+   "category": "Transparent & liquids"
+  },
+  {
+   "file": "open_pbr_iridium.mtlx",
+   "name": "Iridium",
+   "category": "Metals"
+  },
+  {
+   "file": "open_pbr_iron.mtlx",
+   "name": "Iron",
+   "category": "Metals"
+  },
+  {
+   "file": "open_pbr_ketchup.mtlx",
+   "name": "Ketchup",
+   "category": "Subsurface"
+  },
+  {
+   "file": "open_pbr_lcd_display_6500k.mtlx",
+   "name": "LCD Display 6500 K",
+   "category": "Emissive"
+  },
+  {
+   "file": "open_pbr_lead.mtlx",
+   "name": "Lead",
+   "category": "Metals"
+  },
+  {
+   "file": "open_pbr_light_bulb_2700k.mtlx",
+   "name": "Light Bulb 2700 K",
+   "category": "Emissive"
+  },
+  {
+   "file": "open_pbr_light_bulb_5000k.mtlx",
+   "name": "Light Bulb 5000 K",
+   "category": "Emissive"
+  },
+  {
+   "file": "open_pbr_lithium.mtlx",
+   "name": "Lithium",
+   "category": "Metals"
+  },
+  {
+   "file": "open_pbr_magnesium.mtlx",
+   "name": "Magnesium",
+   "category": "Metals"
+  },
+  {
+   "file": "open_pbr_manganese.mtlx",
+   "name": "Manganese",
+   "category": "Metals"
+  },
+  {
+   "file": "open_pbr_marble.mtlx",
+   "name": "Marble",
+   "category": "Subsurface"
+  },
+  {
+   "file": "open_pbr_mercury.mtlx",
+   "name": "Mercury",
+   "category": "Metals"
+  },
+  {
+   "file": "open_pbr_milk.mtlx",
+   "name": "Milk",
+   "category": "Subsurface"
+  },
+  {
+   "file": "open_pbr_molybdenum.mtlx",
+   "name": "Molybdenum",
+   "category": "Metals"
+  },
+  {
+   "file": "open_pbr_nickel.mtlx",
+   "name": "Nickel",
+   "category": "Metals"
+  },
+  {
+   "file": "open_pbr_office_paper.mtlx",
+   "name": "Office Paper",
+   "category": "Other dielectrics"
+  },
+  {
+   "file": "open_pbr_palladium.mtlx",
+   "name": "Palladium",
+   "category": "Metals"
+  },
+  {
+   "file": "open_pbr_pearl.mtlx",
+   "name": "Pearl",
+   "category": "Subsurface"
+  },
+  {
+   "file": "open_pbr_petroleum.mtlx",
+   "name": "Petroleum",
+   "category": "Subsurface"
+  },
+  {
+   "file": "open_pbr_plastic_acrylic.mtlx",
+   "name": "Plastic Acrylic",
+   "category": "Transparent & liquids"
+  },
+  {
+   "file": "open_pbr_plastic_pc.mtlx",
+   "name": "Plastic PC",
+   "category": "Transparent & liquids"
+  },
+  {
+   "file": "open_pbr_plastic_pet.mtlx",
+   "name": "Plastic PET",
+   "category": "Transparent & liquids"
+  },
+  {
+   "file": "open_pbr_plastic_polyurethane.mtlx",
+   "name": "Polyurethane",
+   "category": "Transparent & liquids"
+  },
+  {
+   "file": "open_pbr_plastic_pp.mtlx",
+   "name": "Plastic PP",
+   "category": "Transparent & liquids"
+  },
+  {
+   "file": "open_pbr_plastic_pvc.mtlx",
+   "name": "Plastic PVC",
+   "category": "Transparent & liquids"
+  },
+  {
+   "file": "open_pbr_platinum.mtlx",
+   "name": "Platinum",
+   "category": "Metals"
+  },
+  {
+   "file": "open_pbr_potassium.mtlx",
+   "name": "Potassium",
+   "category": "Metals"
+  },
+  {
+   "file": "open_pbr_quartz.mtlx",
+   "name": "Quartz",
+   "category": "Transparent & liquids"
+  },
+  {
+   "file": "open_pbr_rubidium.mtlx",
+   "name": "Rubidium",
+   "category": "Metals"
+  },
+  {
+   "file": "open_pbr_salt.mtlx",
+   "name": "Salt",
+   "category": "Transparent & liquids"
+  },
+  {
+   "file": "open_pbr_sand.mtlx",
+   "name": "Sand",
+   "category": "Other dielectrics"
+  },
+  {
+   "file": "open_pbr_sapphire.mtlx",
+   "name": "Sapphire",
+   "category": "Transparent & liquids"
+  },
+  {
+   "file": "open_pbr_silicon.mtlx",
+   "name": "Silicon",
+   "category": "Metals"
+  },
+  {
+   "file": "open_pbr_silver.mtlx",
+   "name": "Silver",
+   "category": "Metals"
+  },
+  {
+   "file": "open_pbr_skin_i.mtlx",
+   "name": "Skin I",
+   "category": "Skin & biological"
+  },
+  {
+   "file": "open_pbr_skin_ii.mtlx",
+   "name": "Skin II",
+   "category": "Skin & biological"
+  },
+  {
+   "file": "open_pbr_skin_iii.mtlx",
+   "name": "Skin III",
+   "category": "Skin & biological"
+  },
+  {
+   "file": "open_pbr_skin_iv.mtlx",
+   "name": "Skin IV",
+   "category": "Skin & biological"
+  },
+  {
+   "file": "open_pbr_skin_v.mtlx",
+   "name": "Skin V",
+   "category": "Skin & biological"
+  },
+  {
+   "file": "open_pbr_skin_vi.mtlx",
+   "name": "Skin VI",
+   "category": "Skin & biological"
+  },
+  {
+   "file": "open_pbr_snow.mtlx",
+   "name": "Snow",
+   "category": "Subsurface"
+  },
+  {
+   "file": "open_pbr_soapbubble.mtlx",
+   "name": "Soap Bubble",
+   "category": "Transparent & liquids"
+  },
+  {
+   "file": "open_pbr_sodium.mtlx",
+   "name": "Sodium",
+   "category": "Metals"
+  },
+  {
+   "file": "open_pbr_stainless_steel.mtlx",
+   "name": "Stainless Steel",
+   "category": "Metals"
+  },
+  {
+   "file": "open_pbr_tire.mtlx",
+   "name": "Tire",
+   "category": "Plastics & paints"
+  },
+  {
+   "file": "open_pbr_titanium.mtlx",
+   "name": "Titanium",
+   "category": "Metals"
+  },
+  {
+   "file": "open_pbr_toner_black.mtlx",
+   "name": "Toner black",
+   "category": "Plastics & paints"
+  },
+  {
+   "file": "open_pbr_tungsten.mtlx",
+   "name": "Tungsten",
+   "category": "Metals"
+  },
+  {
+   "file": "open_pbr_vanadium.mtlx",
+   "name": "Vanadium",
+   "category": "Metals"
+  },
+  {
+   "file": "open_pbr_velvet.mtlx",
+   "name": "Velvet",
+   "category": "Other dielectrics"
+  },
+  {
+   "file": "open_pbr_water.mtlx",
+   "name": "Water",
+   "category": "Transparent & liquids"
+  },
+  {
+   "file": "open_pbr_whiteboard.mtlx",
+   "name": "Whiteboard",
+   "category": "Other dielectrics"
+  },
+  {
+   "file": "open_pbr_zinc.mtlx",
+   "name": "Zinc",
+   "category": "Metals"
+  }
+ ]
+}

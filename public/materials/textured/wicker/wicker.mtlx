@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<materialx version="1.39" colorspace="lin_rec709">
+  <!-- Wicker: textures from ambientCG Wicker009A (https://ambientcg.com/view?id=Wicker009A), CC0 1.0.
+       OpenPBR parameters authored for the OpenPBR viewer. Colors are linear Rec.709; color textures are sRGB-encoded. -->
+  <open_pbr_surface name="SR_wicker" type="surfaceshader">
+    <input name="base_diffuse_roughness" type="float" value="0.4" />
+    <input name="coat_weight" type="float" value="0.4" />
+    <input name="coat_roughness" type="float" value="0.3" />
+    <input name="base_color" type="color3" nodegraph="NG_wicker" output="out_base_color" />
+    <input name="specular_roughness" type="float" nodegraph="NG_wicker" output="out_specular_roughness" />
+    <input name="geometry_normal" type="vector3" nodegraph="NG_wicker" output="out_geometry_normal" />
+    <input name="geometry_opacity" type="float" nodegraph="NG_wicker" output="out_geometry_opacity" />
+  </open_pbr_surface>
+  <surfacematerial name="wicker" type="material">
+    <input name="surfaceshader" type="surfaceshader" nodename="SR_wicker" />
+  </surfacematerial>
+  <nodegraph name="NG_wicker">
+    <texcoord name="texcoord" type="vector2" />
+    <place2d name="place" type="vector2">
+      <input name="texcoord" type="vector2" nodename="texcoord" />
+      <input name="scale" type="vector2" value="0.5, 0.5" />
+    </place2d>
+    <image name="tex_base_color" type="color3">
+      <input name="file" type="filename" value="wicker_color.jpg" colorspace="srgb_texture" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <output name="out_base_color" type="color3" nodename="tex_base_color" />
+    <image name="tex_specular_roughness" type="float">
+      <input name="file" type="filename" value="wicker_roughness.jpg" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <output name="out_specular_roughness" type="float" nodename="tex_specular_roughness" />
+    <image name="tex_geometry_normal" type="vector3">
+      <input name="file" type="filename" value="wicker_normal.jpg" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <normalmap name="nmap_geometry_normal" type="vector3">
+      <input name="in" type="vector3" nodename="tex_geometry_normal" />
+    </normalmap>
+    <output name="out_geometry_normal" type="vector3" nodename="nmap_geometry_normal" />
+    <image name="tex_geometry_opacity" type="float">
+      <input name="file" type="filename" value="wicker_opacity.jpg" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <output name="out_geometry_opacity" type="float" nodename="tex_geometry_opacity" />
+  </nodegraph>
+</materialx>

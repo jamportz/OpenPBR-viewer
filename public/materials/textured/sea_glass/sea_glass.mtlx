@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<materialx version="1.39" colorspace="lin_rec709">
+  <!-- Sea Glass: procedural textures made for the viewer.
+       OpenPBR parameters authored for the OpenPBR viewer. Colors are linear Rec.709; color textures are sRGB-encoded. -->
+  <open_pbr_surface name="SR_sea_glass" type="surfaceshader">
+    <input name="transmission_weight" type="float" value="1" />
+    <input name="specular_ior" type="float" value="1.52" />
+    <input name="transmission_color" type="color3" value="0.6, 0.85, 0.72" />
+    <input name="transmission_depth" type="float" value="2" />
+    <input name="specular_roughness" type="float" nodegraph="NG_sea_glass" output="out_specular_roughness" />
+  </open_pbr_surface>
+  <surfacematerial name="sea_glass" type="material">
+    <input name="surfaceshader" type="surfaceshader" nodename="SR_sea_glass" />
+  </surfacematerial>
+  <nodegraph name="NG_sea_glass">
+    <texcoord name="texcoord" type="vector2" />
+    <image name="tex_specular_roughness" type="float">
+      <input name="file" type="filename" value="sea_glass_roughness.jpg" />
+      <input name="texcoord" type="vector2" nodename="texcoord" />
+    </image>
+    <output name="out_specular_roughness" type="float" nodename="tex_specular_roughness" />
+  </nodegraph>
+</materialx>

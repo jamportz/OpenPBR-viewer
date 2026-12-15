@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<materialx version="1.39" colorspace="lin_rec709">
+  <!-- Cranberry Glass: procedural textures made for the viewer.
+       OpenPBR parameters authored for the OpenPBR viewer. Colors are linear Rec.709; color textures are sRGB-encoded. -->
+  <open_pbr_surface name="SR_cranberry_glass" type="surfaceshader">
+    <input name="transmission_weight" type="float" value="1" />
+    <input name="specular_ior" type="float" value="1.52" />
+    <input name="specular_roughness" type="float" value="0" />
+    <input name="transmission_color" type="color3" value="0.85, 0.1, 0.22" />
+    <input name="transmission_depth" type="float" value="0.5" />
+  </open_pbr_surface>
+  <surfacematerial name="cranberry_glass" type="material">
+    <input name="surfaceshader" type="surfaceshader" nodename="SR_cranberry_glass" />
+  </surfacematerial>
+</materialx>

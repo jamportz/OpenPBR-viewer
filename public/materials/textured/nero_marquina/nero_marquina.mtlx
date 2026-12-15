@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<materialx version="1.39" colorspace="lin_rec709">
+  <!-- Nero Marquina Marble: textures from ambientCG Marble016 (https://ambientcg.com/view?id=Marble016), CC0 1.0.
+       OpenPBR parameters authored for the OpenPBR viewer. Colors are linear Rec.709; color textures are sRGB-encoded. -->
+  <open_pbr_surface name="SR_nero_marquina" type="surfaceshader">
+    <input name="specular_ior" type="float" value="1.57" />
+    <input name="base_color" type="color3" nodegraph="NG_nero_marquina" output="out_base_color" />
+    <input name="specular_roughness" type="float" nodegraph="NG_nero_marquina" output="out_specular_roughness" />
+  </open_pbr_surface>
+  <surfacematerial name="nero_marquina" type="material">
+    <input name="surfaceshader" type="surfaceshader" nodename="SR_nero_marquina" />
+  </surfacematerial>
+  <nodegraph name="NG_nero_marquina">
+    <texcoord name="texcoord" type="vector2" />
+    <place2d name="place" type="vector2">
+      <input name="texcoord" type="vector2" nodename="texcoord" />
+      <input name="scale" type="vector2" value="1.25, 1.25" />
+    </place2d>
+    <image name="tex_base_color" type="color3">
+      <input name="file" type="filename" value="nero_marquina_color.jpg" colorspace="srgb_texture" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <output name="out_base_color" type="color3" nodename="tex_base_color" />
+    <image name="tex_specular_roughness" type="float">
+      <input name="file" type="filename" value="nero_marquina_roughness.jpg" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <output name="out_specular_roughness" type="float" nodename="tex_specular_roughness" />
+  </nodegraph>
+</materialx>

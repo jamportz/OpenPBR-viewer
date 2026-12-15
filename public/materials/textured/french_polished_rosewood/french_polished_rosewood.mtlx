@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<materialx version="1.39" colorspace="lin_rec709">
+  <!-- French-Polished Rosewood: textures from Poly Haven rosewood_veneer_02 (https://polyhaven.com/a/rosewood_veneer_02), CC0 1.0.
+       OpenPBR parameters authored for the OpenPBR viewer. Colors are linear Rec.709; color textures are sRGB-encoded. -->
+  <open_pbr_surface name="SR_french_polished_rosewood" type="surfaceshader">
+    <input name="coat_weight" type="float" value="1" />
+    <input name="coat_roughness" type="float" value="0.02" />
+    <input name="coat_ior" type="float" value="1.52" />
+    <input name="coat_color" type="color3" value="0.92, 0.78, 0.55" />
+    <input name="base_diffuse_roughness" type="float" value="0.3" />
+    <input name="base_color" type="color3" nodegraph="NG_french_polished_rosewood" output="out_base_color" />
+    <input name="specular_roughness" type="float" nodegraph="NG_french_polished_rosewood" output="out_specular_roughness" />
+    <input name="geometry_normal" type="vector3" nodegraph="NG_french_polished_rosewood" output="out_geometry_normal" />
+  </open_pbr_surface>
+  <surfacematerial name="french_polished_rosewood" type="material">
+    <input name="surfaceshader" type="surfaceshader" nodename="SR_french_polished_rosewood" />
+  </surfacematerial>
+  <nodegraph name="NG_french_polished_rosewood">
+    <texcoord name="texcoord" type="vector2" />
+    <place2d name="place" type="vector2">
+      <input name="texcoord" type="vector2" nodename="texcoord" />
+      <input name="scale" type="vector2" value="1.4286, 1.4286" />
+    </place2d>
+    <image name="tex_base_color" type="color3">
+      <input name="file" type="filename" value="french_polished_rosewood_color.jpg" colorspace="srgb_texture" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <output name="out_base_color" type="color3" nodename="tex_base_color" />
+    <image name="tex_specular_roughness" type="float">
+      <input name="file" type="filename" value="french_polished_rosewood_roughness.jpg" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <output name="out_specular_roughness" type="float" nodename="tex_specular_roughness" />
+    <image name="tex_geometry_normal" type="vector3">
+      <input name="file" type="filename" value="french_polished_rosewood_normal.jpg" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <normalmap name="nmap_geometry_normal" type="vector3">
+      <input name="in" type="vector3" nodename="tex_geometry_normal" />
+    </normalmap>
+    <output name="out_geometry_normal" type="vector3" nodename="nmap_geometry_normal" />
+  </nodegraph>
+</materialx>

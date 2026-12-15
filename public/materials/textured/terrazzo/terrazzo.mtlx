@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<materialx version="1.39" colorspace="lin_rec709">
+  <!-- Terrazzo: textures from ambientCG Terrazzo009 (https://ambientcg.com/view?id=Terrazzo009), CC0 1.0.
+       OpenPBR parameters authored for the OpenPBR viewer. Colors are linear Rec.709; color textures are sRGB-encoded. -->
+  <open_pbr_surface name="SR_terrazzo" type="surfaceshader">
+    <input name="specular_ior" type="float" value="1.5" />
+    <input name="base_diffuse_roughness" type="float" value="0.3" />
+    <input name="base_color" type="color3" nodegraph="NG_terrazzo" output="out_base_color" />
+    <input name="specular_roughness" type="float" nodegraph="NG_terrazzo" output="out_specular_roughness" />
+  </open_pbr_surface>
+  <surfacematerial name="terrazzo" type="material">
+    <input name="surfaceshader" type="surfaceshader" nodename="SR_terrazzo" />
+  </surfacematerial>
+  <nodegraph name="NG_terrazzo">
+    <texcoord name="texcoord" type="vector2" />
+    <place2d name="place" type="vector2">
+      <input name="texcoord" type="vector2" nodename="texcoord" />
+      <input name="scale" type="vector2" value="0.5, 0.5" />
+    </place2d>
+    <image name="tex_base_color" type="color3">
+      <input name="file" type="filename" value="terrazzo_color.jpg" colorspace="srgb_texture" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <output name="out_base_color" type="color3" nodename="tex_base_color" />
+    <image name="tex_specular_roughness" type="float">
+      <input name="file" type="filename" value="terrazzo_roughness.jpg" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <output name="out_specular_roughness" type="float" nodename="tex_specular_roughness" />
+  </nodegraph>
+</materialx>

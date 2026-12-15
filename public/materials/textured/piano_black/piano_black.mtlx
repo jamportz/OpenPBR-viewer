@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<materialx version="1.39" colorspace="lin_rec709">
+  <!-- Piano Black (smudged): textures from ambientCG Smear002 (https://ambientcg.com/view?id=Smear002), CC0 1.0.
+       OpenPBR parameters authored for the OpenPBR viewer. Colors are linear Rec.709; color textures are sRGB-encoded. -->
+  <open_pbr_surface name="SR_piano_black" type="surfaceshader">
+    <input name="base_color" type="color3" value="0.012, 0.012, 0.014" />
+    <input name="specular_roughness" type="float" value="0.2" />
+    <input name="coat_weight" type="float" value="1" />
+    <input name="coat_ior" type="float" value="1.5" />
+    <input name="coat_roughness" type="float" nodegraph="NG_piano_black" output="out_coat_roughness" />
+  </open_pbr_surface>
+  <surfacematerial name="piano_black" type="material">
+    <input name="surfaceshader" type="surfaceshader" nodename="SR_piano_black" />
+  </surfacematerial>
+  <nodegraph name="NG_piano_black">
+    <texcoord name="texcoord" type="vector2" />
+    <image name="tex_coat_roughness" type="float">
+      <input name="file" type="filename" value="piano_black_coat_roughness.jpg" />
+      <input name="texcoord" type="vector2" nodename="texcoord" />
+    </image>
+    <output name="out_coat_roughness" type="float" nodename="tex_coat_roughness" />
+  </nodegraph>
+</materialx>

@@ -1,0 +1,48 @@
+<?xml version="1.0"?>
+<materialx version="1.39" colorspace="lin_rec709">
+  <!-- Sculpting Clay: textures from ambientCG Clay006 (https://ambientcg.com/view?id=Clay006), CC0 1.0.
+       OpenPBR parameters authored for the OpenPBR viewer. Colors are linear Rec.709; color textures are sRGB-encoded. -->
+  <open_pbr_surface name="SR_sculpting_clay" type="surfaceshader">
+    <input name="subsurface_weight" type="float" value="0.5" />
+    <input name="subsurface_radius" type="float" value="0.15" />
+    <input name="subsurface_radius_scale" type="color3" value="1, 0.6, 0.4" />
+    <input name="base_diffuse_roughness" type="float" value="0.5" />
+    <input name="base_color" type="color3" nodegraph="NG_sculpting_clay" output="out_base_color" />
+    <input name="subsurface_color" type="color3" nodegraph="NG_sculpting_clay" output="out_subsurface_color" />
+    <input name="specular_roughness" type="float" nodegraph="NG_sculpting_clay" output="out_specular_roughness" />
+    <input name="geometry_normal" type="vector3" nodegraph="NG_sculpting_clay" output="out_geometry_normal" />
+  </open_pbr_surface>
+  <surfacematerial name="sculpting_clay" type="material">
+    <input name="surfaceshader" type="surfaceshader" nodename="SR_sculpting_clay" />
+  </surfacematerial>
+  <nodegraph name="NG_sculpting_clay">
+    <texcoord name="texcoord" type="vector2" />
+    <place2d name="place" type="vector2">
+      <input name="texcoord" type="vector2" nodename="texcoord" />
+      <input name="scale" type="vector2" value="0.8333, 0.8333" />
+    </place2d>
+    <image name="tex_base_color" type="color3">
+      <input name="file" type="filename" value="sculpting_clay_color.jpg" colorspace="srgb_texture" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <output name="out_base_color" type="color3" nodename="tex_base_color" />
+    <image name="tex_subsurface_color" type="color3">
+      <input name="file" type="filename" value="sculpting_clay_color.jpg" colorspace="srgb_texture" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <output name="out_subsurface_color" type="color3" nodename="tex_subsurface_color" />
+    <image name="tex_specular_roughness" type="float">
+      <input name="file" type="filename" value="sculpting_clay_roughness.jpg" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <output name="out_specular_roughness" type="float" nodename="tex_specular_roughness" />
+    <image name="tex_geometry_normal" type="vector3">
+      <input name="file" type="filename" value="sculpting_clay_normal.jpg" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <normalmap name="nmap_geometry_normal" type="vector3">
+      <input name="in" type="vector3" nodename="tex_geometry_normal" />
+    </normalmap>
+    <output name="out_geometry_normal" type="vector3" nodename="nmap_geometry_normal" />
+  </nodegraph>
+</materialx>

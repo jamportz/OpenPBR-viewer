@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<materialx version="1.39" colorspace="lin_rec709">
+  <!-- Frosted Glass (fingerprints): textures from ambientCG Fingerprints002 (https://ambientcg.com/view?id=Fingerprints002), CC0 1.0.
+       OpenPBR parameters authored for the OpenPBR viewer. Colors are linear Rec.709; color textures are sRGB-encoded. -->
+  <open_pbr_surface name="SR_frosted_glass" type="surfaceshader">
+    <input name="transmission_weight" type="float" value="1" />
+    <input name="specular_ior" type="float" value="1.52" />
+    <input name="transmission_color" type="color3" value="0.88, 0.95, 0.92" />
+    <input name="transmission_depth" type="float" value="4" />
+    <input name="specular_roughness" type="float" nodegraph="NG_frosted_glass" output="out_specular_roughness" />
+  </open_pbr_surface>
+  <surfacematerial name="frosted_glass" type="material">
+    <input name="surfaceshader" type="surfaceshader" nodename="SR_frosted_glass" />
+  </surfacematerial>
+  <nodegraph name="NG_frosted_glass">
+    <texcoord name="texcoord" type="vector2" />
+    <place2d name="place" type="vector2">
+      <input name="texcoord" type="vector2" nodename="texcoord" />
+      <input name="scale" type="vector2" value="0.6667, 0.6667" />
+    </place2d>
+    <image name="tex_specular_roughness" type="float">
+      <input name="file" type="filename" value="frosted_glass_roughness.jpg" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <output name="out_specular_roughness" type="float" nodename="tex_specular_roughness" />
+  </nodegraph>
+</materialx>

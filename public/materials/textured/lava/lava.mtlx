@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<materialx version="1.39" colorspace="lin_rec709">
+  <!-- Cooling Lava: procedural textures made for the viewer.
+       OpenPBR parameters authored for the OpenPBR viewer. Colors are linear Rec.709; color textures are sRGB-encoded. -->
+  <open_pbr_surface name="SR_lava" type="surfaceshader">
+    <input name="emission_weight" type="float" value="1" />
+    <input name="emission_luminance" type="float" value="14540" />
+    <input name="base_diffuse_roughness" type="float" value="0.8" />
+    <input name="specular_ior" type="float" value="1.55" />
+    <input name="base_color" type="color3" nodegraph="NG_lava" output="out_base_color" />
+    <input name="emission_color" type="color3" nodegraph="NG_lava" output="out_emission_color" />
+    <input name="specular_roughness" type="float" nodegraph="NG_lava" output="out_specular_roughness" />
+    <input name="geometry_normal" type="vector3" nodegraph="NG_lava" output="out_geometry_normal" />
+  </open_pbr_surface>
+  <surfacematerial name="lava" type="material">
+    <input name="surfaceshader" type="surfaceshader" nodename="SR_lava" />
+  </surfacematerial>
+  <nodegraph name="NG_lava">
+    <texcoord name="texcoord" type="vector2" />
+    <image name="tex_base_color" type="color3">
+      <input name="file" type="filename" value="lava_color.jpg" colorspace="srgb_texture" />
+      <input name="texcoord" type="vector2" nodename="texcoord" />
+    </image>
+    <output name="out_base_color" type="color3" nodename="tex_base_color" />
+    <image name="tex_emission_color" type="color3">
+      <input name="file" type="filename" value="lava_emission.jpg" colorspace="srgb_texture" />
+      <input name="texcoord" type="vector2" nodename="texcoord" />
+    </image>
+    <output name="out_emission_color" type="color3" nodename="tex_emission_color" />
+    <image name="tex_specular_roughness" type="float">
+      <input name="file" type="filename" value="lava_roughness.jpg" />
+      <input name="texcoord" type="vector2" nodename="texcoord" />
+    </image>
+    <output name="out_specular_roughness" type="float" nodename="tex_specular_roughness" />
+    <image name="tex_geometry_normal" type="vector3">
+      <input name="file" type="filename" value="lava_normal.jpg" />
+      <input name="texcoord" type="vector2" nodename="texcoord" />
+    </image>
+    <normalmap name="nmap_geometry_normal" type="vector3">
+      <input name="in" type="vector3" nodename="tex_geometry_normal" />
+    </normalmap>
+    <output name="out_geometry_normal" type="vector3" nodename="nmap_geometry_normal" />
+  </nodegraph>
+</materialx>

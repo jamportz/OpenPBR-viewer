@@ -1,0 +1,50 @@
+<?xml version="1.0"?>
+<materialx version="1.39" colorspace="lin_rec709">
+  <!-- Skin (medium): procedural textures made for the viewer.
+       OpenPBR parameters authored for the OpenPBR viewer. Colors are linear Rec.709; color textures are sRGB-encoded. -->
+  <open_pbr_surface name="SR_skin_medium" type="surfaceshader">
+    <input name="subsurface_weight" type="float" value="1" />
+    <input name="subsurface_radius" type="float" value="0.1295" />
+    <input name="subsurface_radius_scale" type="color3" value="1, 0.735, 0.518" />
+    <input name="specular_ior" type="float" value="1.4" />
+    <input name="specular_haze" type="float" value="0.5" />
+    <input name="specular_haze_spread" type="float" value="0.4" />
+    <input name="subsurface_color" type="color3" nodegraph="NG_skin_medium" output="out_subsurface_color" />
+    <input name="base_color" type="color3" nodegraph="NG_skin_medium" output="out_base_color" />
+    <input name="specular_roughness" type="float" nodegraph="NG_skin_medium" output="out_specular_roughness" />
+    <input name="geometry_normal" type="vector3" nodegraph="NG_skin_medium" output="out_geometry_normal" />
+  </open_pbr_surface>
+  <surfacematerial name="skin_medium" type="material">
+    <input name="surfaceshader" type="surfaceshader" nodename="SR_skin_medium" />
+  </surfacematerial>
+  <nodegraph name="NG_skin_medium">
+    <texcoord name="texcoord" type="vector2" />
+    <place2d name="place" type="vector2">
+      <input name="texcoord" type="vector2" nodename="texcoord" />
+      <input name="scale" type="vector2" value="0.2, 0.2" />
+    </place2d>
+    <image name="tex_subsurface_color" type="color3">
+      <input name="file" type="filename" value="skin_medium_subsurface.jpg" colorspace="srgb_texture" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <output name="out_subsurface_color" type="color3" nodename="tex_subsurface_color" />
+    <image name="tex_base_color" type="color3">
+      <input name="file" type="filename" value="skin_medium_subsurface.jpg" colorspace="srgb_texture" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <output name="out_base_color" type="color3" nodename="tex_base_color" />
+    <image name="tex_specular_roughness" type="float">
+      <input name="file" type="filename" value="skin_medium_roughness.jpg" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <output name="out_specular_roughness" type="float" nodename="tex_specular_roughness" />
+    <image name="tex_geometry_normal" type="vector3">
+      <input name="file" type="filename" value="skin_medium_normal.jpg" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <normalmap name="nmap_geometry_normal" type="vector3">
+      <input name="in" type="vector3" nodename="tex_geometry_normal" />
+    </normalmap>
+    <output name="out_geometry_normal" type="vector3" nodename="nmap_geometry_normal" />
+  </nodegraph>
+</materialx>

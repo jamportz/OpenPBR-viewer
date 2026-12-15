@@ -1,0 +1,1444 @@
+{
+ "source": "Texture scans from Poly Haven (https://polyhaven.com) and ambientCG (https://ambientcg.com), CC0 1.0; OpenPBR parameters and procedural maps authored for this viewer",
+ "license": "CC0-1.0",
+ "materials": [
+  {
+   "file": "brushed_stainless/brushed_stainless.mtlx",
+   "name": "Brushed Stainless Steel",
+   "category": "Metals",
+   "textures": [
+    "brushed_stainless_color.jpg",
+    "brushed_stainless_normal.jpg",
+    "brushed_stainless_roughness.jpg"
+   ],
+   "thumb": "brushed_stainless/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Metal009",
+   "notes": "Anisotropic GGX (the grain along v), F82 tint of iron"
+  },
+  {
+   "file": "heat_tinted_titanium/heat_tinted_titanium.mtlx",
+   "name": "Heat-Tinted Titanium",
+   "category": "Metals",
+   "textures": [
+    "heat_tinted_titanium_color.jpg",
+    "heat_tinted_titanium_film_thickness.jpg",
+    "heat_tinted_titanium_normal.jpg",
+    "heat_tinted_titanium_roughness.jpg"
+   ],
+   "thumb": "heat_tinted_titanium/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Metal011",
+   "notes": "Thin film: a titanium oxide layer (IOR 2.4) of varying thickness, over brushed titanium"
+  },
+  {
+   "file": "polished_gold/polished_gold.mtlx",
+   "name": "Polished Gold (fingerprints)",
+   "category": "Metals",
+   "textures": [
+    "polished_gold_roughness.jpg"
+   ],
+   "thumb": "polished_gold/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Fingerprints002",
+   "notes": "Gold F0 and F82 tint from its complex IOR; fingerprints in the roughness"
+  },
+  {
+   "file": "worn_brass/worn_brass.mtlx",
+   "name": "Worn Brass",
+   "category": "Metals",
+   "textures": [
+    "worn_brass_color.jpg",
+    "worn_brass_metalness.jpg",
+    "worn_brass_roughness.jpg"
+   ],
+   "thumb": "worn_brass/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Metal048C",
+   "notes": "Brass F82 tint; tarnish spots"
+  },
+  {
+   "file": "hammered_copper/hammered_copper.mtlx",
+   "name": "Hammered Copper",
+   "category": "Metals",
+   "textures": [
+    "hammered_copper_color.jpg",
+    "hammered_copper_normal.jpg",
+    "hammered_copper_roughness.jpg"
+   ],
+   "thumb": "hammered_copper/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Metal051A",
+   "notes": "Copper F0 and F82 tint; hammer facets; handling smears in the roughness",
+   "urls": [
+    "https://ambientcg.com/view?id=Metal051A",
+    "https://ambientcg.com/view?id=Smear002"
+   ]
+  },
+  {
+   "file": "verdigris_copper/verdigris_copper.mtlx",
+   "name": "Verdigris Copper",
+   "category": "Metals",
+   "textures": [
+    "verdigris_copper_color.jpg",
+    "verdigris_copper_metalness.jpg",
+    "verdigris_copper_normal.jpg",
+    "verdigris_copper_roughness.jpg"
+   ],
+   "thumb": "verdigris_copper/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Metal058C",
+   "notes": "Copper with a dielectric, rough patina (metalness mask)"
+  },
+  {
+   "file": "rusty_steel/rusty_steel.mtlx",
+   "name": "Rusty Steel",
+   "category": "Metals",
+   "textures": [
+    "rusty_steel_color.jpg",
+    "rusty_steel_metalness.jpg",
+    "rusty_steel_normal.jpg",
+    "rusty_steel_roughness.jpg"
+   ],
+   "thumb": "rusty_steel/thumb.jpg",
+   "credit": "Poly Haven",
+   "url": "https://polyhaven.com/a/rusty_metal_04",
+   "notes": "Scanned: bare steel (metalness from the scan) and iron oxide, a rough dielectric"
+  },
+  {
+   "file": "rusted_paint/rusted_paint.mtlx",
+   "name": "Rusted Green Paint",
+   "category": "Metals",
+   "textures": [
+    "rusted_paint_color.jpg",
+    "rusted_paint_normal.jpg",
+    "rusted_paint_roughness.jpg"
+   ],
+   "thumb": "rusted_paint/thumb.jpg",
+   "credit": "Poly Haven",
+   "url": "https://polyhaven.com/a/green_metal_rust",
+   "notes": "Chipped paint over rusting steel"
+  },
+  {
+   "file": "yellow_paint/yellow_paint.mtlx",
+   "name": "Scratched Yellow Paint",
+   "category": "Metals",
+   "textures": [
+    "yellow_paint_color.jpg",
+    "yellow_paint_metalness.jpg",
+    "yellow_paint_normal.jpg",
+    "yellow_paint_roughness.jpg",
+    "yellow_paint_specular_color.jpg"
+   ],
+   "thumb": "yellow_paint/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=PaintedMetal001",
+   "notes": "Enamel over steel, scratched through to the bare metal (a metalness mask: the iron F0 and F82 tint there only)"
+  },
+  {
+   "file": "galvanized_steel/galvanized_steel.mtlx",
+   "name": "Galvanized Steel",
+   "category": "Metals",
+   "textures": [
+    "galvanized_steel_color.jpg",
+    "galvanized_steel_metalness.jpg",
+    "galvanized_steel_normal.jpg",
+    "galvanized_steel_roughness.jpg"
+   ],
+   "thumb": "galvanized_steel/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Metal038",
+   "notes": "Zinc spangle crystals (roughness and color per grain)"
+  },
+  {
+   "file": "gold_foil/gold_foil.mtlx",
+   "name": "Crumpled Gold Foil",
+   "category": "Metals",
+   "textures": [
+    "gold_foil_normal.jpg",
+    "gold_foil_roughness.jpg"
+   ],
+   "thumb": "gold_foil/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Foil002",
+   "notes": "Gold over a crumpled normal map"
+  },
+  {
+   "file": "chainmail/chainmail.mtlx",
+   "name": "Chainmail",
+   "category": "Metals",
+   "textures": [
+    "chainmail_color.jpg",
+    "chainmail_normal.jpg",
+    "chainmail_opacity.jpg",
+    "chainmail_roughness.jpg"
+   ],
+   "thumb": "chainmail/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Chainmail004",
+   "notes": "Cutout (geometry_opacity) steel rings"
+  },
+  {
+   "file": "scratched_aluminium/scratched_aluminium.mtlx",
+   "name": "Scratched Aluminium",
+   "category": "Metals",
+   "textures": [
+    "scratched_aluminium_normal.jpg",
+    "scratched_aluminium_roughness.jpg"
+   ],
+   "thumb": "scratched_aluminium/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Scratches002",
+   "notes": "Aluminium F0 and F82 tint; scratches in the roughness and normal"
+  },
+  {
+   "file": "anodized_aluminium/anodized_aluminium.mtlx",
+   "name": "Blue Anodized Aluminium",
+   "category": "Metals",
+   "textures": [
+    "anodized_aluminium_color.jpg",
+    "anodized_aluminium_normal.jpg",
+    "anodized_aluminium_roughness.jpg"
+   ],
+   "thumb": "anodized_aluminium/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Metal009",
+   "notes": "Dyed oxide layer: a blue coat (coat_color, IOR 1.65) on brushed aluminium, following its grain (coat normal)"
+  },
+  {
+   "file": "polished_silver/polished_silver.mtlx",
+   "name": "Hand-Polished Silver",
+   "category": "Metals",
+   "textures": [
+    "polished_silver_specular_haze.jpg"
+   ],
+   "thumb": "polished_silver/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Smear002",
+   "notes": "Specular haze: a sharp highlight with a halo from the polishing swirls (haze from the smears)"
+  },
+  {
+   "file": "lacquered_walnut/lacquered_walnut.mtlx",
+   "name": "Lacquered Walnut",
+   "category": "Wood",
+   "textures": [
+    "lacquered_walnut_color.jpg",
+    "lacquered_walnut_normal.jpg",
+    "lacquered_walnut_roughness.jpg"
+   ],
+   "thumb": "lacquered_walnut/thumb.jpg",
+   "credit": "Poly Haven",
+   "url": "https://polyhaven.com/a/walnut_veneer",
+   "notes": "A glossy coat (IOR 1.5) over the wood; the pores show in the base roughness"
+  },
+  {
+   "file": "oiled_oak/oiled_oak.mtlx",
+   "name": "Oiled Oak",
+   "category": "Wood",
+   "textures": [
+    "oiled_oak_color.jpg",
+    "oiled_oak_normal.jpg",
+    "oiled_oak_roughness.jpg"
+   ],
+   "thumb": "oiled_oak/thumb.jpg",
+   "credit": "Poly Haven",
+   "url": "https://polyhaven.com/a/oak_veneer_01",
+   "notes": "A thin, satin oil film (coat) over open-grain oak"
+  },
+  {
+   "file": "french_polished_rosewood/french_polished_rosewood.mtlx",
+   "name": "French-Polished Rosewood",
+   "category": "Wood",
+   "textures": [
+    "french_polished_rosewood_color.jpg",
+    "french_polished_rosewood_normal.jpg",
+    "french_polished_rosewood_roughness.jpg"
+   ],
+   "thumb": "french_polished_rosewood/thumb.jpg",
+   "credit": "Poly Haven",
+   "url": "https://polyhaven.com/a/rosewood_veneer_02",
+   "notes": "Shellac: an amber coat (coat_color) of IOR 1.52"
+  },
+  {
+   "file": "varnished_teak/varnished_teak.mtlx",
+   "name": "Varnished Teak",
+   "category": "Wood",
+   "textures": [
+    "varnished_teak_color.jpg",
+    "varnished_teak_normal.jpg",
+    "varnished_teak_roughness.jpg"
+   ],
+   "thumb": "varnished_teak/thumb.jpg",
+   "credit": "Poly Haven",
+   "url": "https://polyhaven.com/a/teak_veneer",
+   "notes": "Satin marine varnish: a warm-tinted coat (coat_color) of roughness 0.12"
+  },
+  {
+   "file": "raw_plywood/raw_plywood.mtlx",
+   "name": "Raw Plywood",
+   "category": "Wood",
+   "textures": [
+    "raw_plywood_color.jpg",
+    "raw_plywood_normal.jpg",
+    "raw_plywood_roughness.jpg"
+   ],
+   "thumb": "raw_plywood/thumb.jpg",
+   "credit": "Poly Haven",
+   "url": "https://polyhaven.com/a/plywood",
+   "notes": "Unfinished: rough, matte (diffuse roughness 0.5)"
+  },
+  {
+   "file": "weathered_wood/weathered_wood.mtlx",
+   "name": "Weathered Wood",
+   "category": "Wood",
+   "textures": [
+    "weathered_wood_color.jpg",
+    "weathered_wood_normal.jpg",
+    "weathered_wood_roughness.jpg"
+   ],
+   "thumb": "weathered_wood/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Wood062",
+   "notes": "Sun-bleached, eroded grain"
+  },
+  {
+   "file": "cork/cork.mtlx",
+   "name": "Cork",
+   "category": "Wood",
+   "textures": [
+    "cork_color.jpg",
+    "cork_normal.jpg",
+    "cork_roughness.jpg"
+   ],
+   "thumb": "cork/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Cork004",
+   "notes": "Agglomerated cork granules"
+  },
+  {
+   "file": "pine_bark/pine_bark.mtlx",
+   "name": "Pine Bark",
+   "category": "Wood",
+   "textures": [
+    "pine_bark_color.jpg",
+    "pine_bark_normal.jpg",
+    "pine_bark_roughness.jpg"
+   ],
+   "thumb": "pine_bark/thumb.jpg",
+   "credit": "Poly Haven",
+   "url": "https://polyhaven.com/a/pine_bark",
+   "notes": "Deep relief: normal map and cavity occlusion"
+  },
+  {
+   "file": "wicker/wicker.mtlx",
+   "name": "Wicker",
+   "category": "Wood",
+   "textures": [
+    "wicker_color.jpg",
+    "wicker_normal.jpg",
+    "wicker_opacity.jpg",
+    "wicker_roughness.jpg"
+   ],
+   "thumb": "wicker/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Wicker009A",
+   "notes": "Woven cane with cutout gaps (geometry_opacity)"
+  },
+  {
+   "file": "worn_painted_wood/worn_painted_wood.mtlx",
+   "name": "Worn Painted Wood",
+   "category": "Wood",
+   "textures": [
+    "worn_painted_wood_color.jpg",
+    "worn_painted_wood_normal.jpg",
+    "worn_painted_wood_roughness.jpg"
+   ],
+   "thumb": "worn_painted_wood/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=PaintedWood007B",
+   "notes": "Paint worn through to the grain"
+  },
+  {
+   "file": "carrara_marble/carrara_marble.mtlx",
+   "name": "Carrara Marble",
+   "category": "Stone",
+   "textures": [
+    "carrara_marble_roughness.jpg",
+    "carrara_marble_subsurface.jpg"
+   ],
+   "thumb": "carrara_marble/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Marble012",
+   "notes": "Subsurface scattering (calcite, IOR 1.57), polished"
+  },
+  {
+   "file": "nero_marquina/nero_marquina.mtlx",
+   "name": "Nero Marquina Marble",
+   "category": "Stone",
+   "textures": [
+    "nero_marquina_color.jpg",
+    "nero_marquina_roughness.jpg"
+   ],
+   "thumb": "nero_marquina/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Marble016",
+   "notes": "Polished black marble, calcite veins"
+  },
+  {
+   "file": "honey_onyx/honey_onyx.mtlx",
+   "name": "Honey Onyx",
+   "category": "Stone",
+   "textures": [
+    "honey_onyx_roughness.jpg",
+    "honey_onyx_subsurface.jpg"
+   ],
+   "thumb": "honey_onyx/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Onyx007",
+   "notes": "Translucent banded calcite: long, red-shifted subsurface radius"
+  },
+  {
+   "file": "polished_granite/polished_granite.mtlx",
+   "name": "Polished Grey Granite",
+   "category": "Stone",
+   "textures": [
+    "polished_granite_color.jpg",
+    "polished_granite_roughness.jpg"
+   ],
+   "thumb": "polished_granite/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Granite002A",
+   "notes": "Quartz, feldspar and biotite grains, polished; pits at the grain boundaries are rougher"
+  },
+  {
+   "file": "red_granite/red_granite.mtlx",
+   "name": "Polished Red Granite",
+   "category": "Stone",
+   "textures": [
+    "red_granite_color.jpg",
+    "red_granite_roughness.jpg"
+   ],
+   "thumb": "red_granite/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Granite006A",
+   "notes": "Pink feldspar and dark mica, polished"
+  },
+  {
+   "file": "terrazzo/terrazzo.mtlx",
+   "name": "Terrazzo",
+   "category": "Stone",
+   "textures": [
+    "terrazzo_color.jpg",
+    "terrazzo_roughness.jpg"
+   ],
+   "thumb": "terrazzo/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Terrazzo009",
+   "notes": "Marble and glass chips in cement, polished"
+  },
+  {
+   "file": "travertine/travertine.mtlx",
+   "name": "Honed Travertine",
+   "category": "Stone",
+   "textures": [
+    "travertine_color.jpg",
+    "travertine_roughness.jpg"
+   ],
+   "thumb": "travertine/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Travertine004",
+   "notes": "Banded limestone, honed (satin)"
+  },
+  {
+   "file": "worn_concrete/worn_concrete.mtlx",
+   "name": "Worn Concrete",
+   "category": "Stone",
+   "textures": [
+    "worn_concrete_color.jpg",
+    "worn_concrete_normal.jpg",
+    "worn_concrete_roughness.jpg"
+   ],
+   "thumb": "worn_concrete/thumb.jpg",
+   "credit": "Poly Haven",
+   "url": "https://polyhaven.com/a/concrete_floor_worn_001",
+   "notes": "Rough cement (diffuse roughness 0.8)"
+  },
+  {
+   "file": "lime_plaster/lime_plaster.mtlx",
+   "name": "Lime Plaster",
+   "category": "Stone",
+   "textures": [
+    "lime_plaster_color.jpg",
+    "lime_plaster_normal.jpg",
+    "lime_plaster_roughness.jpg"
+   ],
+   "thumb": "lime_plaster/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Plaster003",
+   "notes": "Trowelled lime: white and very matte (diffuse roughness 1 flattens the shading)"
+  },
+  {
+   "file": "chipped_plaster/chipped_plaster.mtlx",
+   "name": "Chipped Painted Plaster",
+   "category": "Stone",
+   "textures": [
+    "chipped_plaster_color.jpg",
+    "chipped_plaster_normal.jpg",
+    "chipped_plaster_roughness.jpg"
+   ],
+   "thumb": "chipped_plaster/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=PaintedPlaster013",
+   "notes": "Paint flaking off plaster and brick"
+  },
+  {
+   "file": "sandstone/sandstone.mtlx",
+   "name": "Weathered Sandstone",
+   "category": "Stone",
+   "textures": [
+    "sandstone_color.jpg",
+    "sandstone_normal.jpg",
+    "sandstone_roughness.jpg"
+   ],
+   "thumb": "sandstone/thumb.jpg",
+   "credit": "Poly Haven",
+   "url": "https://polyhaven.com/a/worn_rock_natural_01",
+   "notes": "Very rough (diffuse roughness 1)"
+  },
+  {
+   "file": "sculpting_clay/sculpting_clay.mtlx",
+   "name": "Sculpting Clay",
+   "category": "Stone",
+   "textures": [
+    "sculpting_clay_color.jpg",
+    "sculpting_clay_normal.jpg",
+    "sculpting_clay_roughness.jpg"
+   ],
+   "thumb": "sculpting_clay/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Clay006",
+   "notes": "Oil-based clay with tool marks: soft subsurface scattering"
+  },
+  {
+   "file": "lava/lava.mtlx",
+   "name": "Cooling Lava",
+   "category": "Stone",
+   "textures": [
+    "lava_color.jpg",
+    "lava_emission.jpg",
+    "lava_normal.jpg",
+    "lava_roughness.jpg"
+   ],
+   "thumb": "lava/thumb.jpg",
+   "credit": "procedural",
+   "url": "",
+   "notes": "Procedural: a black basalt crust broken into plates, molten rock glowing in the cracks as a blackbody (1000-1450 K, emission in nits), its heat reddening the crust along them"
+  },
+  {
+   "file": "snow/snow.mtlx",
+   "name": "Snow",
+   "category": "Nature",
+   "textures": [
+    "snow_normal.jpg",
+    "snow_roughness.jpg",
+    "snow_subsurface.jpg"
+   ],
+   "thumb": "snow/thumb.jpg",
+   "credit": "procedural",
+   "url": "",
+   "notes": "Procedural: granular snow, grains of ice (IOR 1.31) about half a millimeter across, a few of them smooth crystal faces that glint; light diffuses centimeters deep (subsurface: a mean free path of 5 mm), the reds less deep (ice absorbs them: the albedo is a little blue)"
+  },
+  {
+   "file": "dry_gravel/dry_gravel.mtlx",
+   "name": "Dry Gravel",
+   "category": "Nature",
+   "textures": [
+    "dry_gravel_color.jpg",
+    "dry_gravel_normal.jpg",
+    "dry_gravel_roughness.jpg"
+   ],
+   "thumb": "dry_gravel/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Gravel008",
+   "notes": "Pea gravel (stones of ~6 mm), dry: rough stone, diffuse roughness 0.8 (compare Wet Gravel: the same stones)"
+  },
+  {
+   "file": "wet_gravel/wet_gravel.mtlx",
+   "name": "Wet Gravel",
+   "category": "Nature",
+   "textures": [
+    "wet_gravel_color.jpg",
+    "wet_gravel_normal.jpg",
+    "wet_gravel_roughness.jpg"
+   ],
+   "thumb": "wet_gravel/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Gravel008",
+   "notes": "Dry Gravel under a film of water: a smooth coat (IOR 1.33) that follows the stones. Nothing else changes: the light the film reflects back inside is absorbed by the stones (coat darkening), as wetting darkens them"
+  },
+  {
+   "file": "glazed_ceramic/glazed_ceramic.mtlx",
+   "name": "Glazed Ceramic",
+   "category": "Ceramics",
+   "textures": [
+    "glazed_ceramic_coat_normal.jpg",
+    "glazed_ceramic_color.jpg"
+   ],
+   "thumb": "glazed_ceramic/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=GlazedTerracotta002",
+   "notes": "Glossy glaze as a coat, its undulation as the coat normal"
+  },
+  {
+   "file": "terracotta/terracotta.mtlx",
+   "name": "Terracotta",
+   "category": "Ceramics",
+   "textures": [
+    "terracotta_color.jpg",
+    "terracotta_normal.jpg",
+    "terracotta_roughness.jpg"
+   ],
+   "thumb": "terracotta/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Clay002",
+   "notes": "Unglazed fired clay (diffuse roughness 1)"
+  },
+  {
+   "file": "porcelain/porcelain.mtlx",
+   "name": "Porcelain",
+   "category": "Ceramics",
+   "textures": [
+    "porcelain_coat_normal.jpg",
+    "porcelain_coat_roughness.jpg"
+   ],
+   "thumb": "porcelain/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Porcelain001",
+   "notes": "Translucent body (subsurface), clear glaze (coat) with an orange-peel undulation (the coat normal)"
+  },
+  {
+   "file": "ivory/ivory.mtlx",
+   "name": "Ivory",
+   "category": "Ceramics",
+   "textures": [
+    "ivory_color.jpg",
+    "ivory_normal.jpg",
+    "ivory_roughness.jpg"
+   ],
+   "thumb": "ivory/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Ivory002A",
+   "notes": "Dentine: subsurface scattering, growth bands"
+  },
+  {
+   "file": "frosted_glass/frosted_glass.mtlx",
+   "name": "Frosted Glass (fingerprints)",
+   "category": "Glass & liquids",
+   "textures": [
+    "frosted_glass_roughness.jpg"
+   ],
+   "thumb": "frosted_glass/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Fingerprints002",
+   "notes": "Acid-etched glass: rough transmission; fingerprints are smoother (oil fills the etch)"
+  },
+  {
+   "file": "hammered_glass/hammered_glass.mtlx",
+   "name": "Hammered Glass",
+   "category": "Glass & liquids",
+   "textures": [
+    "hammered_glass_normal.jpg"
+   ],
+   "thumb": "hammered_glass/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Metal051A",
+   "notes": "Clear glass with a dimpled surface"
+  },
+  {
+   "file": "lead_crystal/lead_crystal.mtlx",
+   "name": "Lead Crystal (dispersion)",
+   "category": "Glass & liquids",
+   "textures": [
+    "lead_crystal_roughness.jpg"
+   ],
+   "thumb": "lead_crystal/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Smear002",
+   "notes": "IOR 1.7 and Abbe number 30: dispersion (spectral rendering) splits the refraction; smudges in the roughness"
+  },
+  {
+   "file": "cracked_ice/cracked_ice.mtlx",
+   "name": "Cracked Ice",
+   "category": "Glass & liquids",
+   "textures": [
+    "cracked_ice_normal.jpg",
+    "cracked_ice_roughness.jpg",
+    "cracked_ice_scatter.jpg"
+   ],
+   "thumb": "cracked_ice/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Ice002",
+   "notes": "IOR 1.31; the cracks scatter (transmission_scatter from the scan)"
+  },
+  {
+   "file": "clear_glass/clear_glass.mtlx",
+   "name": "Clear Glass",
+   "category": "Glass & liquids",
+   "textures": [],
+   "thumb": "clear_glass/thumb.jpg",
+   "credit": "procedural",
+   "url": "",
+   "notes": "Smooth soda-lime glass (IOR 1.52), its slight green tint (iron) only over long paths"
+  },
+  {
+   "file": "sandblasted_glass/sandblasted_glass.mtlx",
+   "name": "Sandblasted Glass",
+   "category": "Glass & liquids",
+   "textures": [
+    "sandblasted_glass_roughness.jpg"
+   ],
+   "thumb": "sandblasted_glass/thumb.jpg",
+   "credit": "procedural",
+   "url": "",
+   "notes": "Rough glass: the same roughness blurs the reflection and the refraction"
+  },
+  {
+   "file": "sea_glass/sea_glass.mtlx",
+   "name": "Sea Glass",
+   "category": "Glass & liquids",
+   "textures": [
+    "sea_glass_roughness.jpg"
+   ],
+   "thumb": "sea_glass/thumb.jpg",
+   "credit": "procedural",
+   "url": "",
+   "notes": "Rough and colored: glass frosted by sand and waves, a pale green, deeper where it is thicker"
+  },
+  {
+   "file": "cobalt_glass/cobalt_glass.mtlx",
+   "name": "Cobalt Blue Glass",
+   "category": "Glass & liquids",
+   "textures": [],
+   "thumb": "cobalt_glass/thumb.jpg",
+   "credit": "procedural",
+   "url": "",
+   "notes": "Colored glass: cobalt absorbs the greens and most reds (transmittance 0.2, 0.12, 0.75 over 5 mm)"
+  },
+  {
+   "file": "amber_glass/amber_glass.mtlx",
+   "name": "Amber Bottle Glass",
+   "category": "Glass & liquids",
+   "textures": [],
+   "thumb": "amber_glass/thumb.jpg",
+   "credit": "procedural",
+   "url": "",
+   "notes": "Colored glass: iron-sulfur amber, which blocks the blues (transmittance over 5 mm)"
+  },
+  {
+   "file": "green_bottle_glass/green_bottle_glass.mtlx",
+   "name": "Green Bottle Glass",
+   "category": "Glass & liquids",
+   "textures": [],
+   "thumb": "green_bottle_glass/thumb.jpg",
+   "credit": "procedural",
+   "url": "",
+   "notes": "Colored glass: the dark green of wine bottles (chromium and iron)"
+  },
+  {
+   "file": "cranberry_glass/cranberry_glass.mtlx",
+   "name": "Cranberry Glass",
+   "category": "Glass & liquids",
+   "textures": [],
+   "thumb": "cranberry_glass/thumb.jpg",
+   "credit": "procedural",
+   "url": "",
+   "notes": "Colored glass: gold ruby glass, the color of colloidal gold (it absorbs the greens)"
+  },
+  {
+   "file": "opalescent_glass/opalescent_glass.mtlx",
+   "name": "Opalescent Glass",
+   "category": "Glass & liquids",
+   "textures": [],
+   "thumb": "opalescent_glass/thumb.jpg",
+   "credit": "procedural",
+   "url": "",
+   "notes": "A scattering medium (albedo 0.995) much denser in the blues, as fine particles scatter (mean free paths 2.5, 1.1 and 0.55 mm): a bluish milky white, the light through it orange"
+  },
+  {
+   "file": "diamond/diamond.mtlx",
+   "name": "Diamond (dispersion)",
+   "category": "Glass & liquids",
+   "textures": [],
+   "thumb": "diamond/thumb.jpg",
+   "credit": "procedural",
+   "url": "",
+   "notes": "IOR 2.42 and Abbe number 55: total internal reflection and fire (spectral rendering)"
+  },
+  {
+   "file": "smoky_quartz/smoky_quartz.mtlx",
+   "name": "Smoky Quartz",
+   "category": "Glass & liquids",
+   "textures": [],
+   "thumb": "smoky_quartz/thumb.jpg",
+   "credit": "procedural",
+   "url": "",
+   "notes": "IOR 1.544, a brown-gray absorption over 2 cm, polished"
+  },
+  {
+   "file": "emerald/emerald.mtlx",
+   "name": "Emerald",
+   "category": "Glass & liquids",
+   "textures": [],
+   "thumb": "emerald/thumb.jpg",
+   "credit": "procedural",
+   "url": "",
+   "notes": "IOR 1.577, green over 1 cm (chromium), a little dispersion (Abbe number 56)"
+  },
+  {
+   "file": "water/water.mtlx",
+   "name": "Water",
+   "category": "Glass & liquids",
+   "textures": [],
+   "thumb": "water/thumb.jpg",
+   "credit": "procedural",
+   "url": "",
+   "notes": "IOR 1.333; pure water absorbs the reds a little (transmittance 0.7, 0.95, 0.98 over 1 m)"
+  },
+  {
+   "file": "honey/honey.mtlx",
+   "name": "Honey",
+   "category": "Glass & liquids",
+   "textures": [],
+   "thumb": "honey/thumb.jpg",
+   "credit": "procedural",
+   "url": "",
+   "notes": "IOR 1.49; amber absorption over 1.5 cm: golden where thin, deep orange where thick"
+  },
+  {
+   "file": "raspberry_jelly/raspberry_jelly.mtlx",
+   "name": "Raspberry Jelly",
+   "category": "Glass & liquids",
+   "textures": [],
+   "thumb": "raspberry_jelly/thumb.jpg",
+   "credit": "procedural",
+   "url": "",
+   "notes": "IOR 1.36, red absorption and a light haze (a scattering albedo of 0.3)"
+  },
+  {
+   "file": "smoke/smoke.mtlx",
+   "name": "Smoke (index-matched)",
+   "category": "Glass & liquids",
+   "textures": [],
+   "thumb": "smoke/thumb.jpg",
+   "credit": "procedural",
+   "url": "",
+   "notes": "A scattering medium with no surface: IOR 1 makes the boundary a null interface (no reflection or refraction)"
+  },
+  {
+   "file": "cotton_jersey/cotton_jersey.mtlx",
+   "name": "Cotton Jersey",
+   "category": "Fabric & leather",
+   "textures": [
+    "cotton_jersey_color.jpg",
+    "cotton_jersey_normal.jpg",
+    "cotton_jersey_roughness.jpg"
+   ],
+   "thumb": "cotton_jersey/thumb.jpg",
+   "credit": "Poly Haven",
+   "url": "https://polyhaven.com/a/cotton_jersey",
+   "notes": "Fuzz (fiber sheen) in the fabric color, diffuse roughness 1"
+  },
+  {
+   "file": "waffle_cotton/waffle_cotton.mtlx",
+   "name": "Waffle Piqué Cotton",
+   "category": "Fabric & leather",
+   "textures": [
+    "waffle_cotton_color.jpg",
+    "waffle_cotton_normal.jpg",
+    "waffle_cotton_roughness.jpg"
+   ],
+   "thumb": "waffle_cotton/thumb.jpg",
+   "credit": "Poly Haven",
+   "url": "https://polyhaven.com/a/waffle_pique_cotton",
+   "notes": "Honeycomb weave: fuzz, diffuse roughness 1, deep cells"
+  },
+  {
+   "file": "denim/denim.mtlx",
+   "name": "Denim",
+   "category": "Fabric & leather",
+   "textures": [
+    "denim_color.jpg",
+    "denim_normal.jpg",
+    "denim_roughness.jpg"
+   ],
+   "thumb": "denim/thumb.jpg",
+   "credit": "Poly Haven",
+   "url": "https://polyhaven.com/a/denim_fabric_04",
+   "notes": "Indigo twill with white weft fuzz"
+  },
+  {
+   "file": "linen/linen.mtlx",
+   "name": "Rough Linen",
+   "category": "Fabric & leather",
+   "textures": [
+    "linen_color.jpg",
+    "linen_normal.jpg",
+    "linen_roughness.jpg"
+   ],
+   "thumb": "linen/thumb.jpg",
+   "credit": "Poly Haven",
+   "url": "https://polyhaven.com/a/rough_linen",
+   "notes": "Slubby plain weave"
+  },
+  {
+   "file": "wool_boucle/wool_boucle.mtlx",
+   "name": "Wool Bouclé",
+   "category": "Fabric & leather",
+   "textures": [
+    "wool_boucle_color.jpg",
+    "wool_boucle_normal.jpg",
+    "wool_boucle_roughness.jpg"
+   ],
+   "thumb": "wool_boucle/thumb.jpg",
+   "credit": "Poly Haven",
+   "url": "https://polyhaven.com/a/wool_boucle",
+   "notes": "Looped yarn: strong fuzz, deep relief"
+  },
+  {
+   "file": "velvet/velvet.mtlx",
+   "name": "Velvet",
+   "category": "Fabric & leather",
+   "textures": [
+    "velvet_color.jpg",
+    "velvet_normal.jpg",
+    "velvet_roughness.jpg"
+   ],
+   "thumb": "velvet/thumb.jpg",
+   "credit": "Poly Haven",
+   "url": "https://polyhaven.com/a/velour_velvet",
+   "notes": "Pile: full-weight fuzz in a lighter tint of the dye, over a darker base"
+  },
+  {
+   "file": "satin/satin.mtlx",
+   "name": "Satin",
+   "category": "Fabric & leather",
+   "textures": [
+    "satin_color.jpg",
+    "satin_normal.jpg",
+    "satin_roughness.jpg"
+   ],
+   "thumb": "satin/thumb.jpg",
+   "credit": "Poly Haven",
+   "url": "https://polyhaven.com/a/crepe_satin",
+   "notes": "Long floating threads: anisotropic specular along the weave, tinted by the fiber (metalness 0.5)"
+  },
+  {
+   "file": "corduroy/corduroy.mtlx",
+   "name": "Corduroy",
+   "category": "Fabric & leather",
+   "textures": [
+    "corduroy_color.jpg",
+    "corduroy_normal.jpg",
+    "corduroy_roughness.jpg"
+   ],
+   "thumb": "corduroy/thumb.jpg",
+   "credit": "Poly Haven",
+   "url": "https://polyhaven.com/a/ribbed_corduroy",
+   "notes": "Cut-pile ribs: fuzz and strong relief"
+  },
+  {
+   "file": "chunky_knit/chunky_knit.mtlx",
+   "name": "Chunky Knit",
+   "category": "Fabric & leather",
+   "textures": [
+    "chunky_knit_color.jpg",
+    "chunky_knit_normal.jpg",
+    "chunky_knit_roughness.jpg"
+   ],
+   "thumb": "chunky_knit/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Fabric068",
+   "notes": "Hand-knit wool: fuzz, deep stitches"
+  },
+  {
+   "file": "terry_cloth/terry_cloth.mtlx",
+   "name": "Terry Cloth",
+   "category": "Fabric & leather",
+   "textures": [
+    "terry_cloth_color.jpg",
+    "terry_cloth_normal.jpg",
+    "terry_cloth_roughness.jpg"
+   ],
+   "thumb": "terry_cloth/thumb.jpg",
+   "credit": "Poly Haven",
+   "url": "https://polyhaven.com/a/terry_cloth",
+   "notes": "Towel loops: fuzz, deep relief"
+  },
+  {
+   "file": "herringbone_tweed/herringbone_tweed.mtlx",
+   "name": "Herringbone Tweed",
+   "category": "Fabric & leather",
+   "textures": [
+    "herringbone_tweed_color.jpg",
+    "herringbone_tweed_normal.jpg",
+    "herringbone_tweed_roughness.jpg"
+   ],
+   "thumb": "herringbone_tweed/thumb.jpg",
+   "credit": "Poly Haven",
+   "url": "https://polyhaven.com/a/poly_wool_herringbone",
+   "notes": "Wool twill"
+  },
+  {
+   "file": "hessian/hessian.mtlx",
+   "name": "Hessian",
+   "category": "Fabric & leather",
+   "textures": [
+    "hessian_color.jpg",
+    "hessian_normal.jpg",
+    "hessian_opacity.jpg",
+    "hessian_roughness.jpg"
+   ],
+   "thumb": "hessian/thumb.jpg",
+   "credit": "Poly Haven",
+   "url": "https://polyhaven.com/a/hessian_230",
+   "notes": "Coarse jute weave with see-through gaps (geometry_opacity)"
+  },
+  {
+   "file": "suede/suede.mtlx",
+   "name": "Suede",
+   "category": "Fabric & leather",
+   "textures": [
+    "suede_color.jpg",
+    "suede_normal.jpg",
+    "suede_roughness.jpg"
+   ],
+   "thumb": "suede/thumb.jpg",
+   "credit": "Poly Haven",
+   "url": "https://polyhaven.com/a/scuba_suede",
+   "notes": "Napped surface: fuzz, very rough specular"
+  },
+  {
+   "file": "jacquard/jacquard.mtlx",
+   "name": "Floral Jacquard",
+   "category": "Fabric & leather",
+   "textures": [
+    "jacquard_color.jpg",
+    "jacquard_normal.jpg",
+    "jacquard_roughness.jpg"
+   ],
+   "thumb": "jacquard/thumb.jpg",
+   "credit": "Poly Haven",
+   "url": "https://polyhaven.com/a/floral_jacquard",
+   "notes": "Lustrous pattern threads: lower roughness and anisotropy where they float"
+  },
+  {
+   "file": "brown_leather/brown_leather.mtlx",
+   "name": "Brown Leather",
+   "category": "Fabric & leather",
+   "textures": [
+    "brown_leather_color.jpg",
+    "brown_leather_normal.jpg",
+    "brown_leather_roughness.jpg"
+   ],
+   "thumb": "brown_leather/thumb.jpg",
+   "credit": "Poly Haven",
+   "url": "https://polyhaven.com/a/brown_leather",
+   "notes": "Grain leather with a thin satin finish (coat)"
+  },
+  {
+   "file": "red_leather/red_leather.mtlx",
+   "name": "Red Leather",
+   "category": "Fabric & leather",
+   "textures": [
+    "red_leather_color.jpg",
+    "red_leather_normal.jpg",
+    "red_leather_roughness.jpg"
+   ],
+   "thumb": "red_leather/thumb.jpg",
+   "credit": "Poly Haven",
+   "url": "https://polyhaven.com/a/leather_red_02",
+   "notes": "Pebbled grain leather"
+  },
+  {
+   "file": "cream_leather/cream_leather.mtlx",
+   "name": "Cream Nappa Leather",
+   "category": "Fabric & leather",
+   "textures": [
+    "cream_leather_color.jpg",
+    "cream_leather_normal.jpg",
+    "cream_leather_roughness.jpg"
+   ],
+   "thumb": "cream_leather/thumb.jpg",
+   "credit": "Poly Haven",
+   "url": "https://polyhaven.com/a/leather_white",
+   "notes": "Fine-grain leather with a soft, satin finish (coat)"
+  },
+  {
+   "file": "quilted_leather/quilted_leather.mtlx",
+   "name": "Quilted Leather",
+   "category": "Fabric & leather",
+   "textures": [
+    "quilted_leather_color.jpg",
+    "quilted_leather_normal.jpg",
+    "quilted_leather_roughness.jpg"
+   ],
+   "thumb": "quilted_leather/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Leather035A",
+   "notes": "Padded diamond quilting, stitched seams"
+  },
+  {
+   "file": "distressed_leather/distressed_leather.mtlx",
+   "name": "Distressed Leather",
+   "category": "Fabric & leather",
+   "textures": [
+    "distressed_leather_color.jpg",
+    "distressed_leather_normal.jpg",
+    "distressed_leather_roughness.jpg"
+   ],
+   "thumb": "distressed_leather/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Leather033A",
+   "notes": "Aged, cracked finish"
+  },
+  {
+   "file": "carpet/carpet.mtlx",
+   "name": "Carpet",
+   "category": "Fabric & leather",
+   "textures": [
+    "carpet_color.jpg",
+    "carpet_normal.jpg",
+    "carpet_roughness.jpg"
+   ],
+   "thumb": "carpet/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Carpet012",
+   "notes": "Cut pile: full fuzz, cavity occlusion"
+  },
+  {
+   "file": "metallic_car_paint/metallic_car_paint.mtlx",
+   "name": "Metallic Car Paint",
+   "category": "Paint & plastic",
+   "textures": [
+    "metallic_car_paint_normal.jpg"
+   ],
+   "thumb": "metallic_car_paint/thumb.jpg",
+   "credit": "procedural",
+   "url": "",
+   "notes": "Aluminium flakes (a facet normal map) in a tinted base, under a smooth clear coat (its own normal)"
+  },
+  {
+   "file": "pearlescent_paint/pearlescent_paint.mtlx",
+   "name": "Pearl White Paint",
+   "category": "Paint & plastic",
+   "textures": [
+    "pearlescent_paint_film_thickness.jpg",
+    "pearlescent_paint_normal.jpg"
+   ],
+   "thumb": "pearlescent_paint/thumb.jpg",
+   "credit": "procedural",
+   "url": "",
+   "notes": "Mica platelets coated with titanium dioxide over a white base: a thin film (IOR 2.4, 125-140 nm, per flake) gives the specular reflection a violet-blue interference color; clear coat"
+  },
+  {
+   "file": "piano_black/piano_black.mtlx",
+   "name": "Piano Black (smudged)",
+   "category": "Paint & plastic",
+   "textures": [
+    "piano_black_coat_roughness.jpg"
+   ],
+   "thumb": "piano_black/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Smear002",
+   "notes": "Black lacquer: a perfectly smooth coat with smudges in its roughness"
+  },
+  {
+   "file": "carbon_fiber/carbon_fiber.mtlx",
+   "name": "Carbon Fiber",
+   "category": "Paint & plastic",
+   "textures": [
+    "carbon_fiber_color.jpg",
+    "carbon_fiber_normal.jpg",
+    "carbon_fiber_roughness.jpg"
+   ],
+   "thumb": "carbon_fiber/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Fabric004",
+   "notes": "Graphite fibers (a dark metal, F0 0.2) in a twill weave, under epoxy (coat)"
+  },
+  {
+   "file": "rubber/rubber.mtlx",
+   "name": "Rubber",
+   "category": "Paint & plastic",
+   "textures": [
+    "rubber_color.jpg",
+    "rubber_normal.jpg",
+    "rubber_roughness.jpg"
+   ],
+   "thumb": "rubber/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Rubber004",
+   "notes": "Matte black rubber (IOR 1.52)"
+  },
+  {
+   "file": "textured_plastic/textured_plastic.mtlx",
+   "name": "Textured Plastic",
+   "category": "Paint & plastic",
+   "textures": [
+    "textured_plastic_normal.jpg",
+    "textured_plastic_roughness.jpg"
+   ],
+   "thumb": "textured_plastic/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Plastic012A",
+   "notes": "Injection-moulded texture; slight subsurface scattering"
+  },
+  {
+   "file": "kraft_paper/kraft_paper.mtlx",
+   "name": "Crumpled Kraft Paper",
+   "category": "Paint & plastic",
+   "textures": [
+    "kraft_paper_color.jpg",
+    "kraft_paper_normal.jpg",
+    "kraft_paper_roughness.jpg"
+   ],
+   "thumb": "kraft_paper/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Paper005",
+   "notes": "Cellulose fibers: matte, diffuse roughness 0.7"
+  },
+  {
+   "file": "styrofoam/styrofoam.mtlx",
+   "name": "Styrofoam",
+   "category": "Paint & plastic",
+   "textures": [
+    "styrofoam_normal.jpg",
+    "styrofoam_roughness.jpg",
+    "styrofoam_subsurface.jpg"
+   ],
+   "thumb": "styrofoam/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Styrofoam005",
+   "notes": "Expanded polystyrene beads: dense subsurface scattering"
+  },
+  {
+   "file": "foam_sponge/foam_sponge.mtlx",
+   "name": "Foam Sponge",
+   "category": "Paint & plastic",
+   "textures": [
+    "foam_sponge_color.jpg",
+    "foam_sponge_normal.jpg",
+    "foam_sponge_roughness.jpg"
+   ],
+   "thumb": "foam_sponge/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Sponge003",
+   "notes": "Open-cell foam: subsurface scattering in the cell walls, pores in the occlusion, diffuse roughness 1"
+  },
+  {
+   "file": "candle_wax/candle_wax.mtlx",
+   "name": "Candle Wax",
+   "category": "Paint & plastic",
+   "textures": [
+    "candle_wax_roughness.jpg"
+   ],
+   "thumb": "candle_wax/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Fingerprints002",
+   "notes": "Paraffin (IOR 1.44): long subsurface radius; fingerprints in the roughness"
+  },
+  {
+   "file": "jade/jade.mtlx",
+   "name": "Jade",
+   "category": "Paint & plastic",
+   "textures": [
+    "jade_subsurface.jpg"
+   ],
+   "thumb": "jade/thumb.jpg",
+   "credit": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Marble012",
+   "notes": "Nephrite: green, translucent (subsurface), polished"
+  },
+  {
+   "file": "skin_light/skin_light.mtlx",
+   "name": "Skin (light)",
+   "category": "Skin",
+   "textures": [
+    "skin_light_normal.jpg",
+    "skin_light_roughness.jpg",
+    "skin_light_subsurface.jpg"
+   ],
+   "thumb": "skin_light/thumb.jpg",
+   "credit": "procedural",
+   "url": "",
+   "notes": "Procedural skin at its real scale (a 5 cm tile): furrows about 1 mm apart, pores, freckles and redness; the medium measured (Jensen et al. 2001, Skin2): mean free paths 0.91, 0.6 and 0.52 mm, the albedo its dipole's (0.59, 0.41, 0.32); IOR 1.4, the reflection in two lobes: an oily sheen and the haze of the microrelief"
+  },
+  {
+   "file": "skin_medium/skin_medium.mtlx",
+   "name": "Skin (medium)",
+   "category": "Skin",
+   "textures": [
+    "skin_medium_normal.jpg",
+    "skin_medium_roughness.jpg",
+    "skin_medium_subsurface.jpg"
+   ],
+   "thumb": "skin_medium/thumb.jpg",
+   "credit": "procedural",
+   "url": "",
+   "notes": "Procedural skin at its real scale (a 5 cm tile): furrows about 1 mm apart, pores, uneven pigment; the medium measured (Jensen et al. 2001, Skin1): mean free paths 1.3, 0.95 and 0.67 mm, the albedo its dipole's (0.41, 0.22, 0.13); IOR 1.4, the reflection in two lobes: an oily sheen and the haze of the microrelief"
+  },
+  {
+   "file": "skin_dark/skin_dark.mtlx",
+   "name": "Skin (dark)",
+   "category": "Skin",
+   "textures": [
+    "skin_dark_normal.jpg",
+    "skin_dark_roughness.jpg",
+    "skin_dark_subsurface.jpg"
+   ],
+   "thumb": "skin_dark/thumb.jpg",
+   "credit": "procedural",
+   "url": "",
+   "notes": "Procedural skin at its real scale (a 5 cm tile): furrows about 1 mm apart, pores, uneven pigment; the medium of albedo (0.16, 0.075, 0.045): more melanin, absorbing in the scattering of Skin1 (Jensen et al. 2001), mean free paths 1, 0.57 and 0.36 mm; IOR 1.4, the reflection in two lobes: an oily sheen and the haze of the microrelief"
+  },
+  {
+   "file": "whole_milk/whole_milk.mtlx",
+   "name": "Whole Milk",
+   "category": "Food",
+   "textures": [],
+   "thumb": "whole_milk/thumb.jpg",
+   "credit": "procedural",
+   "url": "",
+   "notes": "Measured (Jensen et al. 2001): fat globules and casein scatter strongly (mean free paths 0.39, 0.31 and 0.26 mm) and absorb almost nothing, so light diffuses about a centimeter (the blue less); albedo (0.9, 0.87, 0.75), IOR 1.35"
+  },
+  {
+   "file": "ketchup/ketchup.mtlx",
+   "name": "Ketchup",
+   "category": "Food",
+   "textures": [],
+   "thumb": "ketchup/thumb.jpg",
+   "credit": "procedural",
+   "url": "",
+   "notes": "Measured (Jensen et al. 2001): little scattering, and the greens and blues absorbed (mean free paths 4.1, 0.96 and 0.68 mm, albedo (0.16, 0.0063, 0.0018)), so only the red diffuses, millimeters; glossy, IOR 1.36"
+  },
+  {
+   "file": "red_apple/red_apple.mtlx",
+   "name": "Red Apple",
+   "category": "Food",
+   "textures": [
+    "red_apple_coat_color.jpg",
+    "red_apple_coat_normal.jpg",
+    "red_apple_coat_roughness.jpg"
+   ],
+   "thumb": "red_apple/thumb.jpg",
+   "credit": "procedural",
+   "url": "",
+   "notes": "The flesh measured (Jensen et al. 2001: mean free paths 0.44, 0.42 and 0.5 mm, albedo (0.82, 0.81, 0.48)) under the peel as a coat: anthocyanin in the coat color, streaked over a yellow ground, with corky lenticels; the wax cuticle (IOR 1.45) its gloss"
+  },
+  {
+   "file": "salmon_fillet/salmon_fillet.mtlx",
+   "name": "Salmon Fillet",
+   "category": "Food",
+   "textures": [
+    "salmon_fillet_normal.jpg",
+    "salmon_fillet_roughness.jpg",
+    "salmon_fillet_subsurface.jpg"
+   ],
+   "thumb": "salmon_fillet/thumb.jpg",
+   "credit": "procedural",
+   "url": "",
+   "notes": "Raw salmon: muscle segments colored by astaxanthin, between white seams of fat and connective tissue; translucent (muscle scattering as measured for chicken by Jensen et al. 2001, so mean free paths 6.5, 3.5 and 1.5 mm), moist (IOR 1.37)"
+  },
+  {
+   "file": "green_leaf/green_leaf.mtlx",
+   "name": "Green Leaf (thin-walled)",
+   "category": "Nature",
+   "textures": [
+    "green_leaf_normal.jpg",
+    "green_leaf_roughness.jpg",
+    "green_leaf_subsurface.jpg"
+   ],
+   "thumb": "green_leaf/thumb.jpg",
+   "credit": "procedural",
+   "url": "",
+   "notes": "Thin-walled: a leaf blade as a sheet that scatters as much through as back (the subsurface color twice its reflectance, as measured for leaves: 5-13%, the green highest), so it glows when lit from behind; veins of three orders, paler and sunk into the waxy cuticle (IOR 1.45)"
+  },
+  {
+   "file": "rose_petal/rose_petal.mtlx",
+   "name": "Rose Petal (thin-walled)",
+   "category": "Nature",
+   "textures": [
+    "rose_petal_normal.jpg",
+    "rose_petal_subsurface.jpg"
+   ],
+   "thumb": "rose_petal/thumb.jpg",
+   "credit": "procedural",
+   "url": "",
+   "notes": "Thin-walled: a red petal that lets as much light through as it reflects; its velvet (conical epidermal cells, 40 um) as fuzz, fine parallel veins"
+  },
+  {
+   "file": "succulent/succulent.mtlx",
+   "name": "Succulent Leaf",
+   "category": "Nature",
+   "textures": [
+    "succulent_fuzz_weight.jpg",
+    "succulent_normal.jpg",
+    "succulent_roughness.jpg",
+    "succulent_subsurface.jpg"
+   ],
+   "thumb": "succulent/thumb.jpg",
+   "credit": "procedural",
+   "url": "",
+   "notes": "A thick, water-storing leaf: translucent green flesh (subsurface: mean free paths 1.9, 2.3 and 1.9 mm), its glossy cuticle under a bloom of wax crystals (fuzz, bluish white), rubbed off in places"
+  },
+  {
+   "file": "milky_polypropylene/milky_polypropylene.mtlx",
+   "name": "Milky Polypropylene",
+   "category": "Paint & plastic",
+   "textures": [
+    "milky_polypropylene_normal.jpg",
+    "milky_polypropylene_roughness.jpg"
+   ],
+   "thumb": "milky_polypropylene/thumb.jpg",
+   "credit": "procedural",
+   "url": "",
+   "notes": "Unpigmented polypropylene (IOR 1.49): its crystallites scatter (mean free path 1 mm) and it absorbs little, so light diffuses centimeters and it glows milky; a spark-eroded mould finish (craters of 50-80 um)"
+  },
+  {
+   "file": "translucent_silicone/translucent_silicone.mtlx",
+   "name": "Translucent Silicone",
+   "category": "Paint & plastic",
+   "textures": [],
+   "thumb": "translucent_silicone/thumb.jpg",
+   "credit": "procedural",
+   "url": "",
+   "notes": "Tinted silicone rubber (IOR 1.41): lightly filled, so it scatters little (mean free path 5 mm) and light diffuses deep; a satin, soft-touch finish"
+  },
+  {
+   "file": "statuary_marble/statuary_marble.mtlx",
+   "name": "Statuary Marble (measured)",
+   "category": "Stone",
+   "textures": [
+    "statuary_marble_normal.jpg",
+    "statuary_marble_roughness.jpg",
+    "statuary_marble_subsurface.jpg"
+   ],
+   "thumb": "statuary_marble/thumb.jpg",
+   "credit": "procedural",
+   "url": "",
+   "notes": "Measured (Jensen et al. 2001): mean free paths 0.46, 0.38 and 0.33 mm and almost no absorption (albedo (0.82, 0.78, 0.74)), so light diffuses millimeters, the red furthest; faint gray veins, calcite grains (IOR 1.57), honed"
+  },
+  {
+   "file": "alabaster/alabaster.mtlx",
+   "name": "Alabaster",
+   "category": "Stone",
+   "textures": [
+    "alabaster_subsurface.jpg"
+   ],
+   "thumb": "alabaster/thumb.jpg",
+   "credit": "procedural",
+   "url": "",
+   "notes": "Fine-grained gypsum (IOR 1.52): it scatters weakly (mean free path 1.2 mm) and absorbs almost nothing, so light goes centimeters in, and thin parts glow; milky clouds and amber veins, polished"
+  }
+ ]
+}

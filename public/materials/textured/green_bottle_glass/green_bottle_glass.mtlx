@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<materialx version="1.39" colorspace="lin_rec709">
+  <!-- Green Bottle Glass: procedural textures made for the viewer.
+       OpenPBR parameters authored for the OpenPBR viewer. Colors are linear Rec.709; color textures are sRGB-encoded. -->
+  <open_pbr_surface name="SR_green_bottle_glass" type="surfaceshader">
+    <input name="transmission_weight" type="float" value="1" />
+    <input name="specular_ior" type="float" value="1.52" />
+    <input name="specular_roughness" type="float" value="0" />
+    <input name="transmission_color" type="color3" value="0.25, 0.55, 0.18" />
+    <input name="transmission_depth" type="float" value="0.5" />
+  </open_pbr_surface>
+  <surfacematerial name="green_bottle_glass" type="material">
+    <input name="surfaceshader" type="surfaceshader" nodename="SR_green_bottle_glass" />
+  </surfacematerial>
+</materialx>

@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<materialx version="1.39" colorspace="lin_rec709">
+  <!-- Water: procedural textures made for the viewer.
+       OpenPBR parameters authored for the OpenPBR viewer. Colors are linear Rec.709; color textures are sRGB-encoded. -->
+  <open_pbr_surface name="SR_water" type="surfaceshader">
+    <input name="transmission_weight" type="float" value="1" />
+    <input name="specular_ior" type="float" value="1.333" />
+    <input name="specular_roughness" type="float" value="0" />
+    <input name="transmission_color" type="color3" value="0.7, 0.95, 0.98" />
+    <input name="transmission_depth" type="float" value="100" />
+  </open_pbr_surface>
+  <surfacematerial name="water" type="material">
+    <input name="surfaceshader" type="surfaceshader" nodename="SR_water" />
+  </surfacematerial>
+</materialx>

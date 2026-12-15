@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<materialx version="1.39" colorspace="lin_rec709">
+  <!-- Cream Nappa Leather: textures from Poly Haven leather_white (https://polyhaven.com/a/leather_white), CC0 1.0.
+       OpenPBR parameters authored for the OpenPBR viewer. Colors are linear Rec.709; color textures are sRGB-encoded. -->
+  <open_pbr_surface name="SR_cream_leather" type="surfaceshader">
+    <input name="base_diffuse_roughness" type="float" value="0.4" />
+    <input name="coat_weight" type="float" value="0.5" />
+    <input name="coat_roughness" type="float" value="0.35" />
+    <input name="coat_ior" type="float" value="1.5" />
+    <input name="specular_ior" type="float" value="1.5" />
+    <input name="base_color" type="color3" nodegraph="NG_cream_leather" output="out_base_color" />
+    <input name="specular_roughness" type="float" nodegraph="NG_cream_leather" output="out_specular_roughness" />
+    <input name="geometry_normal" type="vector3" nodegraph="NG_cream_leather" output="out_geometry_normal" />
+  </open_pbr_surface>
+  <surfacematerial name="cream_leather" type="material">
+    <input name="surfaceshader" type="surfaceshader" nodename="SR_cream_leather" />
+  </surfacematerial>
+  <nodegraph name="NG_cream_leather">
+    <texcoord name="texcoord" type="vector2" />
+    <place2d name="place" type="vector2">
+      <input name="texcoord" type="vector2" nodename="texcoord" />
+      <input name="scale" type="vector2" value="0.6667, 0.6667" />
+    </place2d>
+    <image name="tex_base_color" type="color3">
+      <input name="file" type="filename" value="cream_leather_color.jpg" colorspace="srgb_texture" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <output name="out_base_color" type="color3" nodename="tex_base_color" />
+    <image name="tex_specular_roughness" type="float">
+      <input name="file" type="filename" value="cream_leather_roughness.jpg" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <output name="out_specular_roughness" type="float" nodename="tex_specular_roughness" />
+    <image name="tex_geometry_normal" type="vector3">
+      <input name="file" type="filename" value="cream_leather_normal.jpg" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <normalmap name="nmap_geometry_normal" type="vector3">
+      <input name="in" type="vector3" nodename="tex_geometry_normal" />
+      <input name="scale" type="float" value="1.5" />
+    </normalmap>
+    <output name="out_geometry_normal" type="vector3" nodename="nmap_geometry_normal" />
+  </nodegraph>
+</materialx>

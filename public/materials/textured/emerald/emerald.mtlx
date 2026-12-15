@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<materialx version="1.39" colorspace="lin_rec709">
+  <!-- Emerald: procedural textures made for the viewer.
+       OpenPBR parameters authored for the OpenPBR viewer. Colors are linear Rec.709; color textures are sRGB-encoded. -->
+  <open_pbr_surface name="SR_emerald" type="surfaceshader">
+    <input name="transmission_weight" type="float" value="1" />
+    <input name="specular_ior" type="float" value="1.577" />
+    <input name="specular_roughness" type="float" value="0" />
+    <input name="transmission_color" type="color3" value="0.15, 0.68, 0.4" />
+    <input name="transmission_depth" type="float" value="1" />
+    <input name="transmission_dispersion_scale" type="float" value="1" />
+    <input name="transmission_dispersion_abbe_number" type="float" value="56" />
+  </open_pbr_surface>
+  <surfacematerial name="emerald" type="material">
+    <input name="surfaceshader" type="surfaceshader" nodename="SR_emerald" />
+  </surfacematerial>
+</materialx>

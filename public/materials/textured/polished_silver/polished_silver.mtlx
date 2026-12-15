@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<materialx version="1.39" colorspace="lin_rec709">
+  <!-- Hand-Polished Silver: textures from ambientCG Smear002 (https://ambientcg.com/view?id=Smear002), CC0 1.0.
+       OpenPBR parameters authored for the OpenPBR viewer. Colors are linear Rec.709; color textures are sRGB-encoded. -->
+  <open_pbr_surface name="SR_polished_silver" type="surfaceshader">
+    <input name="base_metalness" type="float" value="1" />
+    <input name="base_color" type="color3" value="0.972, 0.96, 0.915" />
+    <input name="specular_color" type="color3" value="0.9826, 0.9884, 1" />
+    <input name="specular_roughness" type="float" value="0.035" />
+    <input name="specular_haze_spread" type="float" value="0.2" />
+    <input name="specular_haze" type="float" nodegraph="NG_polished_silver" output="out_specular_haze" />
+  </open_pbr_surface>
+  <surfacematerial name="polished_silver" type="material">
+    <input name="surfaceshader" type="surfaceshader" nodename="SR_polished_silver" />
+  </surfacematerial>
+  <nodegraph name="NG_polished_silver">
+    <texcoord name="texcoord" type="vector2" />
+    <image name="tex_specular_haze" type="float">
+      <input name="file" type="filename" value="polished_silver_specular_haze.jpg" />
+      <input name="texcoord" type="vector2" nodename="texcoord" />
+    </image>
+    <output name="out_specular_haze" type="float" nodename="tex_specular_haze" />
+  </nodegraph>
+</materialx>

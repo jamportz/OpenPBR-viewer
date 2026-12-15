@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<materialx version="1.39" colorspace="lin_rec709">
+  <!-- Candle Wax: textures from ambientCG Fingerprints002 (https://ambientcg.com/view?id=Fingerprints002), CC0 1.0.
+       OpenPBR parameters authored for the OpenPBR viewer. Colors are linear Rec.709; color textures are sRGB-encoded. -->
+  <open_pbr_surface name="SR_candle_wax" type="surfaceshader">
+    <input name="base_color" type="color3" value="0.92, 0.82, 0.6" />
+    <input name="subsurface_weight" type="float" value="1" />
+    <input name="subsurface_color" type="color3" value="0.94, 0.83, 0.6" />
+    <input name="subsurface_radius" type="float" value="0.5" />
+    <input name="subsurface_radius_scale" type="color3" value="1, 0.7, 0.45" />
+    <input name="specular_ior" type="float" value="1.44" />
+    <input name="specular_roughness" type="float" nodegraph="NG_candle_wax" output="out_specular_roughness" />
+  </open_pbr_surface>
+  <surfacematerial name="candle_wax" type="material">
+    <input name="surfaceshader" type="surfaceshader" nodename="SR_candle_wax" />
+  </surfacematerial>
+  <nodegraph name="NG_candle_wax">
+    <texcoord name="texcoord" type="vector2" />
+    <place2d name="place" type="vector2">
+      <input name="texcoord" type="vector2" nodename="texcoord" />
+      <input name="scale" type="vector2" value="0.6667, 0.6667" />
+    </place2d>
+    <image name="tex_specular_roughness" type="float">
+      <input name="file" type="filename" value="candle_wax_roughness.jpg" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <output name="out_specular_roughness" type="float" nodename="tex_specular_roughness" />
+  </nodegraph>
+</materialx>

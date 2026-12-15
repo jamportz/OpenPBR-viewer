@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<materialx version="1.39" colorspace="lin_rec709">
+  <!-- Honey Onyx: textures from ambientCG Onyx007 (https://ambientcg.com/view?id=Onyx007), CC0 1.0.
+       OpenPBR parameters authored for the OpenPBR viewer. Colors are linear Rec.709; color textures are sRGB-encoded. -->
+  <open_pbr_surface name="SR_honey_onyx" type="surfaceshader">
+    <input name="subsurface_weight" type="float" value="1" />
+    <input name="subsurface_radius" type="float" value="1.5" />
+    <input name="subsurface_radius_scale" type="color3" value="1, 0.6, 0.3" />
+    <input name="specular_ior" type="float" value="1.57" />
+    <input name="base_color" type="color3" value="0.8, 0.6, 0.35" />
+    <input name="subsurface_color" type="color3" nodegraph="NG_honey_onyx" output="out_subsurface_color" />
+    <input name="specular_roughness" type="float" nodegraph="NG_honey_onyx" output="out_specular_roughness" />
+  </open_pbr_surface>
+  <surfacematerial name="honey_onyx" type="material">
+    <input name="surfaceshader" type="surfaceshader" nodename="SR_honey_onyx" />
+  </surfacematerial>
+  <nodegraph name="NG_honey_onyx">
+    <texcoord name="texcoord" type="vector2" />
+    <place2d name="place" type="vector2">
+      <input name="texcoord" type="vector2" nodename="texcoord" />
+      <input name="scale" type="vector2" value="1.6667, 1.6667" />
+    </place2d>
+    <image name="tex_subsurface_color" type="color3">
+      <input name="file" type="filename" value="honey_onyx_subsurface.jpg" colorspace="srgb_texture" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <output name="out_subsurface_color" type="color3" nodename="tex_subsurface_color" />
+    <image name="tex_specular_roughness" type="float">
+      <input name="file" type="filename" value="honey_onyx_roughness.jpg" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <output name="out_specular_roughness" type="float" nodename="tex_specular_roughness" />
+  </nodegraph>
+</materialx>

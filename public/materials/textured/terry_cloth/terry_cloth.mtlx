@@ -1,0 +1,49 @@
+<?xml version="1.0"?>
+<materialx version="1.39" colorspace="lin_rec709">
+  <!-- Terry Cloth: textures from Poly Haven terry_cloth (https://polyhaven.com/a/terry_cloth), CC0 1.0.
+       OpenPBR parameters authored for the OpenPBR viewer. Colors are linear Rec.709; color textures are sRGB-encoded. -->
+  <open_pbr_surface name="SR_terry_cloth" type="surfaceshader">
+    <input name="base_diffuse_roughness" type="float" value="1" />
+    <input name="fuzz_weight" type="float" value="0.9" />
+    <input name="fuzz_roughness" type="float" value="0.8" />
+    <input name="specular_ior" type="float" value="1.55" />
+    <input name="base_color" type="color3" nodegraph="NG_terry_cloth" output="out_base_color" />
+    <input name="fuzz_color" type="color3" nodegraph="NG_terry_cloth" output="out_fuzz_color" />
+    <input name="specular_roughness" type="float" nodegraph="NG_terry_cloth" output="out_specular_roughness" />
+    <input name="geometry_normal" type="vector3" nodegraph="NG_terry_cloth" output="out_geometry_normal" />
+  </open_pbr_surface>
+  <surfacematerial name="terry_cloth" type="material">
+    <input name="surfaceshader" type="surfaceshader" nodename="SR_terry_cloth" />
+  </surfacematerial>
+  <nodegraph name="NG_terry_cloth">
+    <texcoord name="texcoord" type="vector2" />
+    <image name="tex_base_color" type="color3">
+      <input name="file" type="filename" value="terry_cloth_color.jpg" colorspace="srgb_texture" />
+      <input name="texcoord" type="vector2" nodename="texcoord" />
+    </image>
+    <output name="out_base_color" type="color3" nodename="tex_base_color" />
+    <image name="tex_fuzz_color" type="color3">
+      <input name="file" type="filename" value="terry_cloth_color.jpg" colorspace="srgb_texture" />
+      <input name="texcoord" type="vector2" nodename="texcoord" />
+    </image>
+    <multiply name="mul_fuzz_color" type="color3">
+      <input name="in1" type="color3" nodename="tex_fuzz_color" />
+      <input name="in2" type="color3" value="1.3, 1.3, 1.3" />
+    </multiply>
+    <output name="out_fuzz_color" type="color3" nodename="mul_fuzz_color" />
+    <image name="tex_specular_roughness" type="float">
+      <input name="file" type="filename" value="terry_cloth_roughness.jpg" />
+      <input name="texcoord" type="vector2" nodename="texcoord" />
+    </image>
+    <output name="out_specular_roughness" type="float" nodename="tex_specular_roughness" />
+    <image name="tex_geometry_normal" type="vector3">
+      <input name="file" type="filename" value="terry_cloth_normal.jpg" />
+      <input name="texcoord" type="vector2" nodename="texcoord" />
+    </image>
+    <normalmap name="nmap_geometry_normal" type="vector3">
+      <input name="in" type="vector3" nodename="tex_geometry_normal" />
+      <input name="scale" type="float" value="2" />
+    </normalmap>
+    <output name="out_geometry_normal" type="vector3" nodename="nmap_geometry_normal" />
+  </nodegraph>
+</materialx>

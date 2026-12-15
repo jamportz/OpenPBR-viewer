@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<materialx version="1.39" colorspace="lin_rec709">
+  <!-- Hammered Glass: textures from ambientCG Metal051A (https://ambientcg.com/view?id=Metal051A), CC0 1.0.
+       OpenPBR parameters authored for the OpenPBR viewer. Colors are linear Rec.709; color textures are sRGB-encoded. -->
+  <open_pbr_surface name="SR_hammered_glass" type="surfaceshader">
+    <input name="transmission_weight" type="float" value="1" />
+    <input name="specular_ior" type="float" value="1.52" />
+    <input name="specular_roughness" type="float" value="0.02" />
+    <input name="transmission_color" type="color3" value="0.85, 0.95, 0.93" />
+    <input name="transmission_depth" type="float" value="4" />
+    <input name="geometry_normal" type="vector3" nodegraph="NG_hammered_glass" output="out_geometry_normal" />
+  </open_pbr_surface>
+  <surfacematerial name="hammered_glass" type="material">
+    <input name="surfaceshader" type="surfaceshader" nodename="SR_hammered_glass" />
+  </surfacematerial>
+  <nodegraph name="NG_hammered_glass">
+    <texcoord name="texcoord" type="vector2" />
+    <place2d name="place" type="vector2">
+      <input name="texcoord" type="vector2" nodename="texcoord" />
+      <input name="scale" type="vector2" value="0.8333, 0.8333" />
+    </place2d>
+    <image name="tex_geometry_normal" type="vector3">
+      <input name="file" type="filename" value="hammered_glass_normal.jpg" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <normalmap name="nmap_geometry_normal" type="vector3">
+      <input name="in" type="vector3" nodename="tex_geometry_normal" />
+      <input name="scale" type="float" value="1.5" />
+    </normalmap>
+    <output name="out_geometry_normal" type="vector3" nodename="nmap_geometry_normal" />
+  </nodegraph>
+</materialx>

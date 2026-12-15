@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<materialx version="1.39" colorspace="lin_rec709">
+  <!-- Whole Milk: procedural textures made for the viewer.
+       OpenPBR parameters authored for the OpenPBR viewer. Colors are linear Rec.709; color textures are sRGB-encoded. -->
+  <open_pbr_surface name="SR_whole_milk" type="surfaceshader">
+    <input name="subsurface_weight" type="float" value="1" />
+    <input name="subsurface_color" type="color3" value="0.9013, 0.8729, 0.7459" />
+    <input name="base_color" type="color3" value="0.9013, 0.8729, 0.7459" />
+    <input name="subsurface_radius" type="float" value="0.0392" />
+    <input name="subsurface_radius_scale" type="color3" value="1, 0.794, 0.674" />
+    <input name="specular_ior" type="float" value="1.35" />
+    <input name="specular_roughness" type="float" value="0.02" />
+  </open_pbr_surface>
+  <surfacematerial name="whole_milk" type="material">
+    <input name="surfaceshader" type="surfaceshader" nodename="SR_whole_milk" />
+  </surfacematerial>
+</materialx>

@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<materialx version="1.39" colorspace="lin_rec709">
+  <!-- Worn Brass: textures from ambientCG Metal048C (https://ambientcg.com/view?id=Metal048C), CC0 1.0.
+       OpenPBR parameters authored for the OpenPBR viewer. Colors are linear Rec.709; color textures are sRGB-encoded. -->
+  <open_pbr_surface name="SR_worn_brass" type="surfaceshader">
+    <input name="specular_color" type="color3" value="0.9561, 0.9737, 1" />
+    <input name="base_color" type="color3" nodegraph="NG_worn_brass" output="out_base_color" />
+    <input name="base_metalness" type="float" nodegraph="NG_worn_brass" output="out_base_metalness" />
+    <input name="specular_roughness" type="float" nodegraph="NG_worn_brass" output="out_specular_roughness" />
+  </open_pbr_surface>
+  <surfacematerial name="worn_brass" type="material">
+    <input name="surfaceshader" type="surfaceshader" nodename="SR_worn_brass" />
+  </surfacematerial>
+  <nodegraph name="NG_worn_brass">
+    <texcoord name="texcoord" type="vector2" />
+    <place2d name="place" type="vector2">
+      <input name="texcoord" type="vector2" nodename="texcoord" />
+      <input name="scale" type="vector2" value="0.6667, 0.6667" />
+    </place2d>
+    <image name="tex_base_color" type="color3">
+      <input name="file" type="filename" value="worn_brass_color.jpg" colorspace="srgb_texture" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <output name="out_base_color" type="color3" nodename="tex_base_color" />
+    <image name="tex_base_metalness" type="float">
+      <input name="file" type="filename" value="worn_brass_metalness.jpg" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <output name="out_base_metalness" type="float" nodename="tex_base_metalness" />
+    <image name="tex_specular_roughness" type="float">
+      <input name="file" type="filename" value="worn_brass_roughness.jpg" />
+      <input name="texcoord" type="vector2" nodename="place" />
+    </image>
+    <output name="out_specular_roughness" type="float" nodename="tex_specular_roughness" />
+  </nodegraph>
+</materialx>

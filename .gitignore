@@ -1,3 +1,8 @@
 .vscode/
 node_modules
 dist
+__pycache__/
+# the local material library (tools/texlib/local.py): texture sets that may not be redistributed
+/local/
+# the OpenPBR specification's repository, checked out for reference (see CLAUDE.md)
+/OpenPBR/

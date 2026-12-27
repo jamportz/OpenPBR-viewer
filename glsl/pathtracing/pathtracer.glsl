@@ -510,6 +510,10 @@ void main()
     throughput *= xyzToRgb(xyzFit_1931(wavelength_nm)) * SPECTRAL_NORM;
 #endif
 
+#ifdef TRANSMISSION_ENABLED
+    bool dispersive = false; // whether the spectral weight for dispersion has been applied to this path
+#endif
+
     for (int vertex=0; vertex <= bounces; vertex++)
     {
         // Generate next surface hit, given current vertex pW and current propagation direction dW
@@ -620,8 +624,9 @@ void main()
         vec3 winputW = -dW; // winputW, points *towards* the incident direction (parallel to photon)
         vec3 winputL = worldToLocal(winputW, basis);
 
-        // Skip shading if view direction is nearly tangent to the surface (avoids fireflies with flat normals)
-        if (winputL.z < 1.0e-3) break;
+        // Skip shading if view direction is nearly tangent to the surface (avoids fireflies with flat normals).
+        // NB, winputL.z is negative when hitting the surface from inside the dielectric, so compare the magnitude.
+        if (abs(winputL.z) < 1.0e-3) break;
 
         // Prepare OpenPBR if that material is used at the current vertex
         bool thin_walled = false;
@@ -661,8 +666,9 @@ void main()
             {
                 // On first transmission into dielectric, apply spectral weight for dispersion
                 // (skip if thin-film already applied spectral weight at path start)
-                if (transmission_dispersion_scale > 0.0)
+                if (transmission_dispersion_scale > 0.0 && !dispersive)
                 {
+                    dispersive = true;
 #ifndef THIN_FILM_ENABLED
                     surface_throughput *= xyzToRgb(xyzFit_1931(wavelength_nm)) * SPECTRAL_NORM;
 #endif

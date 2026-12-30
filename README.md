@@ -3,6 +3,14 @@ An example implementation of the [OpenPBR Surface](https://github.com/AcademySof
 
 Run the live app [here](https://jamportz.github.io/OpenPBR-viewer).
 
+| Specular haze (v1.2) | Specular retroreflectivity (v1.2) |
+|:---:|:---:|
+| <img src="https://github.com/jamportz/OpenPBR-viewer/blob/main/images/haze.png" width="100%" alt="Shader ball in copper with a hazy glow around its highlights"> | <img src="https://github.com/jamportz/OpenPBR-viewer/blob/main/images/retroreflection.png" width="100%" alt="Orange retroreflective shader ball, bright when lit from near the camera"> |
+| **Thin-film iridescence** | **Fuzz** |
+| <img src="https://github.com/jamportz/OpenPBR-viewer/blob/main/images/thin_film.png" width="100%" alt="Metal shader ball with gold, pink and green thin-film colors"> | <img src="https://github.com/jamportz/OpenPBR-viewer/blob/main/images/fuzz.png" width="100%" alt="Dark red velvet shader ball with a soft pink sheen at the edges"> |
+
+<sub>Rendered in the viewer's pathtracer, then denoised with Intel Open Image Denoise.</sub>
+
 ## Running locally
 
 Install [npm](https://www.npmjs.com/), then:

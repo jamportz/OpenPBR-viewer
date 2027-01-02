@@ -118,9 +118,27 @@ local/materials/            the local library (gitignored): texture sets on this
 - **Pathtracer integrator.** Next-event estimation (one of the sun, the environment and the light box, chosen in
   proportion to the irradiance each gives, at least 0.1 each: `u_lightSelect`, set in `App.syncUniforms`) at every
   surface vertex, including the interior side of dielectric boundaries (the light sample is transmitted out, which lights the exits
-  of refracted and random-walk paths), combined with BSDF sampling by MIS (power heuristic). At volume scattering
-  events, NEE only in a medium entered through a null boundary (below): through a refracting one a straight shadow ray
-  can't reach a light, so a walk there is lit where it reaches the boundary. The first vertex's BSDF and light samples
+  of refracted and random-walk paths), combined with BSDF sampling by MIS (power heuristic). A narrow reflection lobe
+  (a coat or a gloss of roughness up to 0.17) whose mirror direction sees the light box, the sun's disk or a bright
+  part of the environment (`light_gap` in kernel.glsl) gets that highlight only from its own sampling: there it's
+  chosen at least half of the time (`openpbr_light_aware`, decided per vertex, so that the sampling and its density
+  agree), in closures that transmit nothing (car paint under the light box: its highlights' variance x0.16, the
+  image's x0.48, the mean within 0.001%; smooth water's highlights got 1.2x the variance: the caustic it transmits is
+  the heavy-tailed part, and it lost paths). The light that reaches the props and the ground through a transmissive
+  object (the inner sphere through the ball's shell, the ground under it) can't be light-sampled: the object refracts,
+  and blocks the shadow ray. There the light sample's direction is also a candidate continuation (`LIGHT_GUIDE` in
+  kernel.glsl): if its shadow ray's nearest hit is the object, the path goes on in that direction with the probability
+  1/4, otherwise in the BSDF sample's, and the BSDF sample's continuation ends where it meets the object towards the
+  light box or the sun. A split of the integral, with a Russian roulette between its parts: unbiased (image means
+  within 0.06% of the unguided ones for water, thin-walled water, diamond and frosted glass at 1024 spp, no 16x16 tile
+  beyond 2.8 standard errors). The variance over the image: thin-walled water x0.33, water x0.83, diamond and frosted
+  glass about x1 (refraction and roughness deflect the guided paths off the light), at 3-11% more time per sample;
+  with the probability 1/2, water's was x0.99. Compiled only into the specialized kernels of materials with transmission
+  (`PT_LIGHT_GUIDE`): it adds ~30% to their compile time (a glass's took 18 s rather than 14 on a loaded machine); the
+  general kernel, used until the specialized one is ready, goes without it (the same estimate, noisier). At volume
+  scattering events, NEE only in a medium entered through a null boundary (below): through a refracting one a
+  straight shadow ray can't reach a light, so a walk there is lit where it reaches the boundary. The first vertex's
+  BSDF and light samples
   (and the wavelength, and the first walk's hero channel) take Kronecker sequences over the pixel's samples, shifted
   per pixel (Cranley-Patterson; `qmc` in rng.glsl): unbiased, and nearer 1/n convergence where the integrand is smooth.
   Random walks (`k_medium` in code_view.js) sample their distances in one "hero" channel, chosen once per walk
@@ -263,13 +281,21 @@ local/materials/            the local library (gitignored): texture sets on this
   takes effect at the next one (`reset()` defers the restart to the end of the sample in progress; `reset(true)`
   abandons it, for changes such as a resize). While the camera or anything else changes (`lastChange` < 150 ms),
   each display frame is a preview (`Pathtracer.interactiveFrame`, Render panel "Fast interaction", on by default):
-  the AOV pass (below) at full resolution, ~2 ms/Mpixel, the raster guide (see below), ~1.7 ms/Mpixel, and paths
+  the AOV pass (below) at full resolution, ~2 ms/Mpixel (with smooth glass, ~17 ms/Mpixel for water: its chains,
+  below), the raster guide (see below), ~1.7 ms/Mpixel, and paths
   at one pixel in k x k (into `lowTarget`; k in
   `SCALES` = {2,3,4,6,8,12}, up to 4 per pixel at k = 2) through the centers of the full-resolution pixels they
   stand for (so they hit the AOVs' surfaces; the pixel under the preview pixel's center, computed in integers,
-  `center_pixel` in denoise.glsl, so that the kernel and the denoiser's passes agree: at an even k, (q + 0.5) k is an
-  integer, whose floor in floating point can be the pixel before it, depending on how it's computed), without the
-  emission seen directly (the AOVs have it). `chooseScale`
+  `center_pixel` in aov.glsl, so that the kernel and the denoiser's passes agree: at an even k, (q + 0.5) k is an
+  integer, whose floor in floating point can be the pixel before it, depending on how it's computed; below half
+  resolution, it's the center of the half-resolution pixel it's in: see the AOVs' chains below), without the
+  emission seen directly (the AOVs have it). That pixel isn't at the preview pixel's center (1.5 pixels off at k = 4,
+  and the preview's size is ceil(W/k), so even at an odd k the offset drifts across the view, up to half a pixel):
+  the upsampling's tent and the reprojection of the previews' history take the paths at their pixel
+  (`path_position` in denoise.glsl). As though they were at the centers, the history drifted by the offset in every
+  frame, up to 32 times over: the default material's previews in an orbit (1600x1000, k = 3) were twice as far from
+  the converged image at low frequencies (2.5/3.4 of 255 at frames 15/29, the error blurred by a Gaussian of 3
+  pixels; now 1.3/1.7), the edge of a shadow smeared by ~10 pixels. `chooseScale`
   picks the finest k whose frame fits `INTERACTIVE_MS` (30 ms of GPU time): the AOV and guide passes and the
   post-processing (per Mpixel) plus the paths, where a draw of N Mpixels of paths takes a*N + b (b, a few ms: a small draw doesn't
   fill the GPU and its longest paths set its time), a from large draws and b from the last frame. Where the
@@ -309,7 +335,13 @@ local/materials/            the local library (gitignored): texture sets on this
   history counting as fewer samples (no ghosting or lag where a change exceeds the noise); the history fades out
   over 4 times its sample count (`FADE_FACTOR`: 64 samples after a preview; faded over 16, its clean image gave way
   to the filtered noise of 16 samples, which in subsurface scattering is mottled). `filter` runs an SVGF-style
-  a-trous filter (5 iterations, on the illumination,
+  a-trous filter (on the illumination, 4 iterations at first and 2 from about 160 samples: `stillIterations`, 4.75 -
+  0.375 log2(n), a fractional count blending the last iteration in part; with 5 throughout, the edge-stopping kept the
+  clusters of heavy-tailed noise as blotches for minutes: the low-frequency error at 64/256 spp (8-bit, the error
+  blurred by a Gaussian of 3 pixels) of water was 3.87/3.45, now 3.08/2.42, diamond 3.39/2.99, now 2.79/2.07, frosted
+  glass 2.96/1.50, now 2.75/1.30, and the filtered image's dark bias at 256 spp, -0.3 to -1.0 of 255, is gone; the
+  per-pixel error at 4-64 spp is up 0.1-0.7; the default material's errors are the same, and skin's are lower (its
+  low-frequency error at 64/256 spp was 0.67/0.44, now 0.46/0.23);
   normal/depth-gradient/brightness weights, with the brightness sigma = 4 x the standard deviation of the mean, of
   the luminance converted by the ratio of the mean brightness to the mean luminance), so
   the filtering vanishes as the image converges. The variance of a sample is pooled over the 7x7 same-surface
@@ -358,7 +390,15 @@ local/materials/            the local library (gitignored): texture sets on this
   deviations: a 3x3 range missed the tail of heavy-tailed noise, which darkened glass), as up to 32 samples while only the camera moves, 8 while anything else changes; a path brighter than
   twice all but one of its same-surface neighbors (at one path per pixel, fireflies often come in pairs) is clamped
   to that, and its excess shared among the 7x7 neighbors (a Gaussian of 2.5 preview pixels; narrower bumps showed as
-  glitter in smoke) (PASS 7: fireflies would linger in the long history as blobs). During an edit (anything but the
+  glitter in smoke) (PASS 7: fireflies would linger in the long history as blobs). While the camera moves (and while
+  its previews settle), a material that's spectral only for its dispersion is traced in RGB, at 550 nm
+  (`interactiveFrame`): at a path or two per preview pixel, the wavelengths' colors (`spectral_weight`: a negative
+  channel at every wavelength, per channel 4.4-7x the second moment of an RGB weight) came out as blotches of color,
+  which the long history kept, and then the first samples (`FROM_PREVIEW`); the chroma error of an orbit's previews
+  is a third lower for water and half for diamond. An edit's frames stay spectral, so a change of the dispersion
+  shows. A camera move that starts from a still of few samples takes its spectral noise as its history, as up to 32
+  samples (worth about a sixth of that in RGB), and it's still half of the image after 32 paths per preview pixel (a
+  water still of 16 spp left an orange blotch in the ball's shadow for 30 frames). During an edit (anything but the
   camera changes), the paths of each preview reuse the seeds of a slot of a ring of `RING_SIZE` = 16
   (`Pathtracer.nextRing`), and the preview is the mean of the ring: since each path vertex draws from its own random
   stream (`rng_vertex`), a slot's paths change little when the material changes a little, so the noise holds still
@@ -373,8 +413,39 @@ local/materials/            the local library (gitignored): texture sets on this
   glass's own reflection (`aov_own`: the albedo is that of all the pixel shows; divided by the chain's tint alone, the
   untinted reflection took the tint's complement, a yellow fringe around cobalt glass that the filter spread onto the
   ground), and the distance along the chain (a chain that leaves the scene ends at `AOV_FAR`, the environment as its
-  emission). The emission of the AOVs is subtracted before the radiance is divided by the albedo (demodulation), and
+  emission). In a preview, the chains are traced at half resolution, and the AOV pass at full resolution takes them
+  from there (`u_aovChains`, `Pathtracer.drawAov`): followed at each pixel, they made that pass, which runs in every
+  preview frame, 10x as long as an opaque material's (water at 1600x1000: 39.5 ms/Mpixel; a warp waits for its
+  longest chain, and the total internal reflections bounce along the shell's wall, up to `AOV_CHAIN` surfaces), which
+  left the paths k = 12 in every frame of an orbit, at 12 fps. Now the pass takes 17 ms/Mpixel, k is 3-4 at 15-20 fps,
+  and the orbit's previews are closer to the converged image (the low-frequency error at frames 15/29: water's
+  14.1/13.9 of 255, now 11.3/11.4; diamond's at frame 15, 13.7, now 9.9).
+  The paths go through the pixels whose chains were traced (see `center_pixel`), so that their AOVs are their own (with
+  a neighbor's, a path demodulated by another chain's albedo and emission came out black or white where the chains
+  change from pixel to pixel). The other pixels take a neighbor's chain, so those parts (the total internal
+  reflections, diamond's facets) show at half resolution, with dark and bright specks. (Without the total internal
+  reflections, the pass took 11.7 ms/Mpixel, but the shell's wall, guided by its own smooth surface there, was a gray
+  haze.) The emission of the AOVs is subtracted before the radiance is divided by the albedo (demodulation), and
   added back after. Toggle: Render panel, Denoise.
+- **The still filter is delayed until the noise is low enough** (PASS 11 NOISE, `Denoiser.noiseLimit`; Render panel,
+  Denoise below, 0.3; 1: filter everywhere from the first sample). The noise is the sum of the pixels' standard errors
+  over the sum of their luminances, in blocks of 16x16 pixels interpolated by a cubic B-spline (`noise_at`); the last
+  a-trous iteration shows the filtered image where it's below 0.67 of the limit, the resolved image (the samples and
+  the fading history) where it's above 1.33 of it, and a blend between. Filtered too soon, heavy-tailed noise becomes
+  blotches, and detail that the eye makes out in the grain is smeared: at 64 spp the light box on the inner sphere,
+  seen through water, is plain in the samples and was a smudge in the filtered image. This is a judgment by eye, and
+  the error metrics say the opposite (in display space the filtered image had the lower per-pixel and low-frequency
+  errors up to ~128 spp, in part since the tonemap darkens the mean of noisy pixels): don't tune it by them. Standard
+  errors rather than variances: a single firefly made the pooled variance large for 16 pixels around it, a round hole
+  in the filtering of a clean surface. After a camera move, the preview's smooth image (a history of 16 samples, less
+  from a coarse preview) keeps the grain of the first samples to about that of 50 spp. The previews are always
+  filtered: unfiltered and upsampled, a path per k x k pixels is soft clouds, not grain, and looked worse.
+- **A still's image as the history of the first preview** is averaged over each preview pixel's footprint (`fine`,
+  PASS 5), not taken at its 4 nearest pixels, whose noise, k x k times fewer samples', then counted as up to 32
+  samples: from a still of 16 spp, diamond's spectral noise stayed as patches of color on the inner sphere through a
+  30-frame orbit (the chroma error, blurred by a Gaussian of 8 pixels, at frames 3/29: 5.3/2.4 of 255, now 2.9/1.3).
+  When judging such an image's brightness, use a reference of ~1000 spp: at 128 spp the noise of diamond's dark parts,
+  tonemapped, reads far too dark.
 - **Raster guide of the previews (a control variate).** Upsampled path lighting blurs highlights, reflections and
   normal-map shading while the view moves. So in a preview the rasterizer also renders, at full resolution and at the
   pixel centers, the light that the visible surfaces reflect and its approximation of their subsurface scattering
@@ -399,7 +470,13 @@ local/materials/            the local library (gitignored): texture sets on this
   spiral's bands would show (the paths have it; the soft shadows' taps in raster_common.glsl). Cost at 1600x1000 on an
   RTX 2080 Ti: the guide pass ~1.7 ms/Mpixel, the post-processing +0.4-0.7 ms/Mpixel, so k is 6-9% coarser. Not used
   with depth of field (the rasterizer has none) or cutouts (the AOVs see one surface, the rasterizer blends two);
-  transmission comes from the paths alone, so frosted glass previews are as without it. Without the subsurface term, the
+  transmission comes from the paths alone, so frosted glass previews are as without it. (A guide of what's seen through
+  smooth glass was tried: the rasterizer's image of the scene without the object, looked up where the AOVs' chains end
+  on a prop or the ground, tinted by the chain. It sharpened the props seen through water and diamond, but didn't bring
+  the previews closer to the converged image: an orbit's low-frequency error at k = 6 was 13.4/14.3 for water against
+  12.2/12.4 without it, and 14.6/13.3 for diamond against 11.2/11.0; with the object's shadows, 13.0/13.4 and
+  11.0/11.4. The light that reaches the props through the glass is focused or shadowed by it, which the rasterizer
+  doesn't know.) Without the subsurface term, the
   previews of skin on a high-resolution scan were flat (the Head of David, at k = 12, lost the shading of its forms);
   with it (and the looser normal weights, see the denoiser), they're 16% closer to the converged image, and the ball's
   (k = 6) 15%. Display only. Toggle: Render panel, Raster guide.
@@ -496,7 +573,13 @@ local/materials/            the local library (gitignored): texture sets on this
   tracking). One of them crossed the wall's inner surface (a bubble open to the cavity, where the two surfaces
   disagree on which side is the air): it was moved 3 mm outward along its radius, into the wall (by the generalized
   winding number, every bubble now lies inside it, 0.08-0.38 from its surfaces). Two neutral plates (props) are
-  embedded in the wall, and the base fits around the plinth (see Medium tracking).
+  embedded in the wall, and the base fits around the plinth (see Medium tracking). The props' plinth is a disk 17.7
+  cm across whose top (y = 0.0021) lies 0.08 mm under the ground plane (`u_groundHeight` = 0.01), which hides it. The
+  rasterizer's ground is a polar grid graded about the object (`groundGeometry` in rasterizer.js): as one 200 m quad
+  (two triangles), its depth near the camera was interpolated so coarsely that the disk won the depth test in patches
+  that came and went as the view moved, the plinth flashing in the raster view and, through the raster guide, in the
+  previews (its whole disk 2.4x as bright as the ground, in 17 frames of a 60-frame orbit; the polygon offset that the
+  ground has, for a model's flat bottom, didn't help).
 - **The code is meant to be read** (a goal of the project: it shows how to implement OpenPBR). Comments explain the
   physics and cite the spec's sections and the papers; the header of closure.glsl writes down the layering formula
   that the `cl_*` weights implement. The in-app viewer (`src/ui/code_view.js`, C or a section's </> button) has a
@@ -572,7 +655,8 @@ local/materials/            the local library (gitignored): texture sets on this
   furnace 1.15, now 0.95-0.99). The haze also enters the reflection's sampling probability (`cl_haze_diel`).
 - `coat_color` is the square of the coat transmittance at normal incidence: the absorption tint is
   `pow(coat_color, 0.5*(1/mu_i + 1/mu_o))`.
-- Spectral rendering (hero wavelength) turns on automatically when dispersion or thin film is active (`needsSpectral`).
+- Spectral rendering (hero wavelength) turns on automatically when dispersion or thin film is active (`needsSpectral`),
+  except in the previews of a camera move of a material without a thin film (see the denoiser's previews).
 
 ## Testing
 
@@ -582,7 +666,10 @@ then compare the radiance at a point on the object (`openpbrViewer.readCenter(n,
 accumulation, not the denoised display) between the rasterizer and the pathtracer (wait for `pt.finished(spp)`).
 `window.openpbrViewer` exposes the App for scripted tests (`setMode`, `setEnvironment`, `state`, `applyMaterial`, `pt.samples`, `compileTimes`).
 The landing's library window stays open (over the view) until a material is set (`setMaterial`, `loadLibraryMaterial`)
-or `closeLibrary()` is called, and the pathtracer isn't compiled until then.
+or `closeLibrary()` is called, and the pathtracer isn't compiled until then. A scripted camera move that steps once per
+displayed frame should keep the interaction live, as a drag's pointer events do (they refresh `lastChange` before each
+frame): otherwise a frame slower than 150 ms (a loaded GPU) ends the interaction, and the next previews are settling
+frames (see Pathtracer.settling), not those of a drag.
 
 Furnace reference (pathtracer, 512 spp, 64 bounces, on the shader ball, whose paths cross many interfaces): rough
 glass r0.3/r0.5/r1 1.000/0.998/0.978, thin glass r0.3/r0.7 1.000/0.993, glass r0.5 with haze 1.003, glass r0.5 at

@@ -107,7 +107,10 @@ class App
             scene: 'standard-shader-ball',
             material: { name: 'OpenPBR Default', params: defaultParams(), bindings: [], warnings: [], source: 'OpenPBR v1.2 defaults' },
             render: {
-                bounces: 8, maxSamples: 4096, maxVolumeSteps: 1024, sssBoundary: 'diffuse', fireflyClamp: 0, denoise: true, smoothNormals: true,
+                bounces: 8, maxSamples: 4096, maxVolumeSteps: 1024, sssBoundary: 'diffuse', fireflyClamp: 0,
+                smoothNormals: true,
+                // (denoiseNoise: the noise below which the image is filtered, see Denoiser.noiseLimit)
+                denoise: true, denoiseNoise: 0.3,
                 fastInteraction: true, rasterGuide: true,
                 renderScale: 1, aperture: 0, focusDistance: TARGET_DISTANCE, sssBlur: 0.6, rasterThickness: 0.1,
                 lengthScale: 1, emissionNits: 1000,
@@ -1386,7 +1389,8 @@ class App
     {
         if (key === 'renderScale') this.resize();
         if (key === 'maxSamples' || key === 'fastInteraction' || key === 'rasterGuide') { this.displayDirty = true; return; }
-        if (key === 'denoise') { this.pt.resolvePending = this.pt.samples > 0; return; } // (display only)
+        // (display only)
+        if (key === 'denoise' || key === 'denoiseNoise') { this.pt.resolvePending = this.pt.samples > 0; return; }
         this.markDirty();
     }
 
@@ -1400,6 +1404,7 @@ class App
         const P = this.pt.live; // (latched by the pathtracer at the start of each sample)
         P.groundEnabled = L.groundEnabled;
         P.spectral = needsSpectral(this.state.material.params, this.state.material.bindings);
+        P.spectralFilm = needsSpectral(this.state.material.params, this.state.material.bindings, true);
         // light sampling: the probabilities of the sun, the environment and the light box, in proportion to the
         // irradiance each gives (at least 0.1 for each light that's on)
         const E = [(L.sunEnabled ? L.sunIntensity : 0)*Math.max(...L.sunColor),
@@ -1414,6 +1419,8 @@ class App
             p = p.map(x => x/s);
         }
         P.lightSelect = p;
+        const F = this.raster.focus;
+        P.focus = [F.center.x, F.center.y, F.center.z, F.radius];
     }
 
     // ---------------------------------------------------------------------------------------------------------------
@@ -1465,6 +1472,7 @@ class App
                     }
                 }
                 // (only complete samples are shown: else the canvas keeps the last image)
+                pt.denoiser.noiseLimit = R.denoiseNoise < 1 ? Math.max(R.denoiseNoise, 1.0e-3) : 0;
                 const shown = !this.contextLost && pt.resolve(R.denoise);
                 if ((shown || this.displayDirty) && !this.contextLost)
                 {

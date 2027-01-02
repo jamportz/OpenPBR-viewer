@@ -6,7 +6,7 @@
 // guide of the pathtracer's previews (renderGuide).
 
 import {
-    Scene, Mesh, ShaderMaterial, DirectionalLight, SpotLight, Object3D, PlaneGeometry, BufferGeometry, BufferAttribute,
+    Scene, Mesh, ShaderMaterial, DirectionalLight, SpotLight, Object3D, BufferGeometry, BufferAttribute,
     WebGLRenderTarget, HalfFloatType, FloatType, RGBAFormat, UniformsLib, UniformsUtils, DoubleSide, OrthographicCamera,
     Vector3, Vector4, Box3, Sphere, Matrix4, MeshBasicMaterial, LinearFilter, LinearMipmapLinearFilter, NearestFilter,
     RedFormat, CustomBlending, AddEquation, OneFactor, Color
@@ -17,6 +17,40 @@ import { shaders } from './shaders.js';
 import { MAT_PROPS, MAT_OPENPBR, partGeometry } from './geometry.js';
 
 const SUN_SIDES = 16; // (as in area_light.glsl)
+
+// The ground plane: a polar grid about the object, its rings at radii in geometric progression out to 200 m (past the
+// far plane, so its edge never shows): its triangles are a tenth to a sixth of their distance from the object, which
+// the camera looks at. One quad of 200 m, two triangles, had its depth interpolated so coarsely near the camera that
+// the props' base disk, 0.08 mm under the ground (as in the pathtracer, where it doesn't show), won the depth test in
+// patches that came and went as the view moved: the shader ball's plinth flashed, its whole disk 2.4x as bright as the
+// ground there, in the raster view and in the previews' raster guide (in 17 frames of a 60-frame orbit).
+function groundGeometry(r0 = 0.5, r1 = 2e4, rings = 72, sectors = 64)
+{
+    const n = 1 + rings*sectors, pos = new Float32Array(3*n), nrm = new Float32Array(3*n), idx = [];
+    for (let i = 0; i < n; ++i) nrm[3*i + 1] = 1;
+    for (let i = 0; i < rings; ++i)
+    {
+        const r = r0*Math.pow(r1/r0, i/(rings - 1));
+        for (let j = 0; j < sectors; ++j)
+        {
+            const a = 2*Math.PI*j/sectors, k = 3*(1 + i*sectors + j);
+            pos[k] = r*Math.cos(a); pos[k + 2] = -r*Math.sin(a);
+        }
+    }
+    // (counterclockwise seen from above: the front faces face up)
+    for (let j = 0; j < sectors; ++j) idx.push(0, 1 + j, 1 + (j + 1) % sectors);
+    for (let i = 0; i + 1 < rings; ++i)
+        for (let j = 0; j < sectors; ++j)
+        {
+            const a = 1 + i*sectors + j, b = 1 + i*sectors + (j + 1) % sectors;
+            idx.push(a, a + sectors, b, b, a + sectors, b + sectors);
+        }
+    const g = new BufferGeometry();
+    g.setAttribute('position', new BufferAttribute(pos, 3));
+    g.setAttribute('normal', new BufferAttribute(nrm, 3));
+    g.setIndex(idx);
+    return g;
+}
 
 export class Rasterizer
 {
@@ -59,7 +93,8 @@ export class Rasterizer
             fragmentShader: shaders.rasterNeutral.fragment,
             uniforms: surfaceUniforms({ u_isGround: { value: true } }),
             lights: true, side: DoubleSide,
-            polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, // (drawn over the props' base disk, as in the pathtracer)
+            // (drawn over what lies in it, a model's flat bottom, as in the pathtracer, whose ground wins ties)
+            polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
         });
         this.surfaceMaterials = [this.openpbrMaterial, this.neutralMaterial, this.groundMaterial];
 
@@ -109,9 +144,8 @@ export class Rasterizer
         this.scene.add(this.areaMesh);
 
         // (the pathtracer's ground plane is infinite: this one reaches past the camera's far plane, so neither shows
-        // its edge, as a 2 m one did behind the larger models)
-        this.ground = new Mesh(new PlaneGeometry(2e4, 2e4), this.groundMaterial);
-        this.ground.rotation.x = -Math.PI/2;
+        // its edge, as a 2 m one did behind the larger models; see groundGeometry)
+        this.ground = new Mesh(groundGeometry(), this.groundMaterial);
         this.ground.receiveShadow = true;
         this.scene.add(this.ground);
 
@@ -229,7 +263,7 @@ export class Rasterizer
         this.sun.shadow.normalBias = 0.002*r;
         this.sun.shadow.autoUpdate = U.u_sunIrradiance.value.lengthSq() > 0; // (off, it stays in the scene: see above)
         this.ground.visible = !!lighting.groundEnabled;
-        this.ground.position.y = U.u_groundHeight.value;
+        this.ground.position.set(this.focus.center.x, U.u_groundHeight.value, this.focus.center.z);
 
         // the light box: its shadow camera, at its center, looking at the object, covering it and its surroundings
         const on = U.u_areaEnabled.value;

@@ -7,6 +7,8 @@
 // image converges to it (the history is faded out over the first samples, and the filter vanishes as the standard
 // deviation does). Before the filter, fireflies (a few rare bright samples, which the filter would keep apart as
 // detail) are clamped, their excess shared among their neighbors; the clamp, too, vanishes as the image converges.
+// The filter is delayed, region by region, until the noise has fallen below a limit (noiseLimit): above it, the image
+// shows the samples as they are, since the filter would turn their noise into blotches (see NOISE in denoise.glsl).
 //
 // While it changes, the pathtracer renders preview frames (see Pathtracer.interactiveFrame): paths at one pixel in
 // k x k, and the AOVs at full resolution. preview() accumulates the paths at their resolution over the past frames
@@ -33,8 +35,22 @@ export const MAX_HISTORY = 8; // sample count of the history reused after a chan
 const FADE_FACTOR = 4;        // the history is faded out over this many times its sample count (a preview's, clean,
                               // over 64 samples: over 16, subsurface scattering showed as mottled filtered noise)
 const CLIP = 2;               // the history is clipped to the current samples' mean +- CLIP standard deviations
-const ITERATIONS = 5;         // filter iterations (holes of 1, 2, 4, 8, 16 pixels)
-const PREVIEW_ITERATIONS = 4; // ... of a preview, at its resolution
+// The still filter's iterations (holes of 1, 2, 4, 8 pixels): fewer as the samples accumulate, STILL_A - STILL_B
+// log2(n) of them after n samples, from 4 (up to 4 samples) to 2 (from about 160), a fractional count making the last
+// iteration's filtering partial (blended with its input), so that it changes smoothly. The wide iterations average out
+// the noise of the first samples, but on heavy-tailed noise (light through rough glass and caustics, subsurface
+// scattering) their edge-stopping keeps apart the clusters that the noise makes, and these stay as blotches of their
+// size: it compares neighborhoods that the earlier iterations averaged as if their noise were independent, and it's
+// correlated (on independent noise, the variance at the input of the 3rd, 4th and 5th iterations is 2.7, 8.7 and 29
+// times the propagated estimate). With 5 throughout, the blotches of rough glass were 16-32 pixels wide, and stayed for
+// minutes. The low-frequency error at 64/256 spp (8-bit, the error blurred by a Gaussian of 3 pixels) with 5, and now:
+// water 3.87/3.45 and 3.08/2.42, diamond 3.39/2.99 and 2.79/2.07, frosted glass 2.96/1.50 and 2.75/1.30, the default
+// material 0.27/0.15 and 0.24/0.12, skin 0.67/0.44 and 0.46/0.23 (the per-pixel error at 4-64 spp is up 0.1-0.7 for
+// the glasses, the same for the default material, and lower for skin).
+function stillIterations(n) { return Math.min(Math.max(STILL_A - STILL_B*Math.log2(Math.max(n, 1)), 2), 4); }
+const STILL_A = 4.75, STILL_B = 0.375;
+const NOISE_BLOCK = 16;       // pixels across a block of the noise map (as in denoise.glsl: see NOISE there)
+const PREVIEW_ITERATIONS = 4; // filter iterations of a preview, at its resolution
 const PREVIEW_CLIP = 2.5;     // ... and its history's clipping
 export const RING_SIZE = 16;  // preview frames in the ring of an edit (see preview): more, less noise but more lag
                               // (16: ~0.3 s at 55 fps; with 8, the previews of subsurface scattering and smoke were
@@ -73,6 +89,11 @@ export class Denoiser
         this.history  = new WebGLMultipleRenderTargets(1, 1, 2, opts); // color (a: sample count), luminance moments
         this.resolved = new WebGLMultipleRenderTargets(1, 1, 3, opts); // color (a: sample count), moments + distance, normal
         this.ping = [new WebGLRenderTarget(1, 1, opts), new WebGLRenderTarget(1, 1, opts)];
+        // The noise of the resolved image, per block of pixels, and the noise (the standard error relative to the mean)
+        // below which the image is filtered, region by region: the denoising is delayed until the samples give it
+        // something to work with (see NOISE in denoise.glsl; 0: no limit). Set by the application.
+        this.noise = new WebGLRenderTarget(1, 1, opts);
+        this.noiseLimit = 0;
         // a preview's accumulation (ping-pong), at its resolution (in the lower-left part): illumination (a: sample
         // count), moments + distance, normal; and its filtering
         this.low = [new WebGLMultipleRenderTargets(1, 1, 3, opts), new WebGLMultipleRenderTargets(1, 1, 3, opts)];
@@ -116,11 +137,14 @@ export class Denoiser
         const filterUniforms = () => ({
             u_size: { value: new Vector2(1, 1) }, // (its own: the preview's size, or the full resolution)
             u_input: { value: null }, u_moments: { value: null }, u_normal: { value: null }, u_aov: { value: null },
-            u_step: { value: 1 }, u_iteration: { value: 0 }, u_last: { value: ITERATIONS },
+            u_step: { value: 1 }, u_iteration: { value: 0 }, u_last: { value: 4 }, u_lastWeight: { value: 1 },
             u_sigmaL: { value: 4 }, u_sigmaN: { value: 64 }, u_sigmaZ: { value: 1 }, u_demodulate: { value: true },
             u_chroma: { value: 30 }, u_chromaN: { value: 1 }, u_outliers: { value: false }, u_excess: { value: null },
             u_aovSize: { value: new Vector2(1, 1) },
+            u_noiseLimit: { value: 0 }, u_noise: { value: null }, u_unfiltered: { value: null },
         });
+        // (the noise of the resolved image: see NOISE)
+        this.noisePass = this.pass(11, { u_input: { value: null }, u_moments: { value: null }, u_aov: { value: null } });
         // (the outliers of the resolved image, before its filtering: see OUTLIERS)
         this.excessPass = this.pass(9, { u_input: { value: null }, u_moments: { value: null }, u_normal: { value: null },
                                          u_aov: { value: null } });
@@ -167,6 +191,7 @@ export class Denoiser
         const camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
         // (0: the ring write pass, into a layer)
         const passes = [[this.temporalPass, 2], [this.resolvePass, 3], [this.excessPass, 1], [this.filterPass, 1],
+                        [this.noisePass, 1],
                         [this.upsamplePass, 3], [this.outlierPass, 2], [this.previewPass, 3], [this.ringWritePass, 0],
                         [this.fitPass, 1], [this.filterPass2, 2], [this.compositePass, 1]];
         await Promise.all(passes.map(([q]) => this.renderer.compileAsync(q._mesh, camera)));
@@ -198,6 +223,7 @@ export class Denoiser
     setSize(w, h)
     {
         for (const t of [this.history, this.resolved, ...this.ping]) t.setSize(w, h);
+        this.noise.setSize(Math.ceil(w/NOISE_BLOCK), Math.ceil(h/NOISE_BLOCK));
         // (a preview is at most half the resolution in each dimension: see Pathtracer.interactiveFrame)
         for (const t of [...this.low, ...this.lowPing, ...this.lowPing2, this.outliers, this.fit]) t.setSize(Math.ceil(w/2), Math.ceil(h/2));
         this.ring.setSize(Math.ceil(w/2), Math.ceil(h/2), RING_SIZE);
@@ -279,16 +305,22 @@ export class Denoiser
     // filtered with the same weights into the second targets of ping (which then has two): returns both textures.
     // excess: the texture of the outliers' excess, which the first iteration moves to their neighbors (see OUTLIERS in
     // denoise.glsl), or null.
-    atrous(input, moments, normal, aov, w, h, iterations, demodulate, ping, second = null, excess = null)
+    // noiseLimit: filter only where the noise (this.noise, of the input) is below it (0: everywhere).
+    atrous(input, moments, normal, aov, w, h, iterations, demodulate, ping, second = null, excess = null, noiseLimit = 0)
     {
         const q = second ? this.filterPass2 : this.filterPass;
         const U = q.material.uniforms;
+        // (a fractional count: the last iteration's filtering is partial, see stillIterations)
+        const f = iterations;
+        iterations = Math.ceil(f - 1.0e-6);
+        U.u_lastWeight.value = f - (iterations - 1);
         U.u_size.value.set(w, h);
         U.u_moments.value = moments; U.u_normal.value = normal; U.u_aov.value = aov;
         U.u_demodulate.value = demodulate;
         // (the AOVs are at full resolution: a preview's pixels are at the centers of full-resolution pixels)
         U.u_aovSize.value.copy(this.common.u_size.value);
         U.u_last.value = iterations;
+        U.u_noiseLimit.value = noiseLimit; U.u_noise.value = this.noise.texture; U.u_unfiltered.value = input;
         let src = input, src2 = second, k = 0;
         for (let i = 0; i <= iterations; ++i)
         {
@@ -307,8 +339,9 @@ export class Denoiser
         return second ? [src, src2] : src;
     }
 
-    // The filtered resolved image (a texture). acc: the textures of the accumulation and of its AOVs.
-    filter(acc, cam)
+    // The filtered resolved image (a texture). acc: the textures of the accumulation and of its AOVs; samples: its
+    // sample count. Where its noise is above noiseLimit, the resolved image as it is.
+    filter(acc, cam, samples = 1)
     {
         this.setCamera(cam);
         const [c, m, n] = this.resolved.texture;
@@ -317,7 +350,14 @@ export class Denoiser
         const U = this.excessPass.material.uniforms;
         U.u_input.value = c; U.u_moments.value = m; U.u_normal.value = n; U.u_aov.value = acc[1];
         this.render(this.excessPass, this.ping[1]);
-        return this.atrous(c, m, n, acc[1], s.x, s.y, ITERATIONS, true, this.ping, null, this.ping[1].texture);
+        if (this.noiseLimit > 0)
+        {
+            const V = this.noisePass.material.uniforms;
+            V.u_input.value = c; V.u_moments.value = m; V.u_aov.value = acc[1];
+            this.render(this.noisePass, this.noise);
+        }
+        return this.atrous(c, m, n, acc[1], s.x, s.y, stillIterations(samples), true, this.ping, null,
+                           this.ping[1].texture, this.noiseLimit);
     }
 
     // The image of a preview frame: low, the texture of its paths (radiance; a: squared luminance; the mean of spp

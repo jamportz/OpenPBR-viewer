@@ -28,6 +28,7 @@ uniform bool  u_smoothNormals;
 uniform bool  u_cutouts;       // whether the material has cutouts (geometry_opacity < 1): see PT_PROBE
 uniform bool  u_nullBoundaries; // whether it may have null boundaries (an index-matched transmission): see PT_PROBE
 uniform bool  u_bulk;          // whether the material has an interior (transmission or subsurface): see the orientation
+uniform vec4  u_lightGuide;    // the object's bounding sphere (center, radius; radius 0: off), see LIGHT_GUIDE
                                // of a vertex
 
 // ---- output (a single render target: see aov.glsl). Accumulated by blending with a constant weight (the running
@@ -40,6 +41,11 @@ uniform bool  u_aov;
 // the rest by their albedo).
 uniform bool  u_preview;
 uniform vec2  u_fullResolution;
+// The AOV pass's chains through smooth glass (see aov_pending), in a preview: 1, the AOV pass at half resolution (into
+// u_aovChainTex), where a chain's texel is marked by a negative distance; 2, the AOV pass at full resolution, where a
+// chain is taken from a texel of u_aovChainTex nearby that holds one, rather than followed (0: followed)
+uniform int       u_aovChains;
+uniform sampler2D u_aovChainTex;
 
 // ---- geometry: one BVH holding the OpenPBR object and the props
 uniform BVH       u_bvh;
@@ -95,6 +101,14 @@ uniform float     u_lengthScale;   // scene units per unit of the material lengt
 // a subsurface material's by ~35%, glass and smoke by 4-8%.)
 #define PT_NULLS    OPENPBR_NULL_BOUNDARIES
 #define PT_PROBE    (OPENPBR_OPACITY || PT_NULLS)
+// The continuation guided towards the lights (see LIGHT_GUIDE), for the light that comes through a transmission: only
+// in the specialized kernels (it adds ~30% to a glass's compile time, 18 s rather than 14 on a loaded machine; the
+// general kernel, used until the specialized one is ready, computes the same estimate without it, with more noise).
+#ifdef OPENPBR_SPECIALIZE
+#define PT_LIGHT_GUIDE OPENPBR_TRANSMISSION
+#else
+#define PT_LIGHT_GUIDE 0
+#endif
 
 const int MAT_PROPS   = 0;
 const int MAT_OPENPBR = 1;
@@ -293,6 +307,33 @@ vec3 sun_sample(vec2 r)
     return localToWorld(vec3(sinT*cos(phi), sinT*sin(phi), cosT), b);
 }
 
+// Light-aware lobe selection (see openpbr_light_aware in closure.glsl): the angle (radians, about) by which the
+// direction m from p misses the lights that a narrow reflection lobe sees only by its own sampling: the light box (its
+// front), the sun's disk, and the environment's bright parts (over 16 times its mean radiance: softboxes, a sun in the
+// image; there, exactly). (Occlusion isn't considered: an occluded light only makes the choice less useful.)
+float light_gap(vec3 p, vec3 m)
+{
+    float gap = 1.0e9;
+    if (u_areaEnabled && u_lightSelect.z > 0.0)
+    {
+        vec3 n = area_normal();
+        float dn = dot(m, n), h = dot(p - u_areaCenter, n);
+        if (dn < 0.0 && h > 0.0)
+        {
+            // (how far m's hit of the light's plane misses the rectangle, over the distance to the hit)
+            float t = -h/dn;
+            vec3 q = p + t*m - u_areaCenter;
+            float lu = length(u_areaU), lv = length(u_areaV);
+            vec2 miss = max(vec2(abs(dot(q, u_areaU))/lu - lu, abs(dot(q, u_areaV))/lv - lv), 0.0);
+            gap = length(miss)*(-dn)/t;
+        }
+    }
+    if (u_lightSelect.x > 0.0 && u_sunCosMax < 1.0)
+        gap = min(gap, max(acos(clamp(dot(m, u_sunDir), -1.0, 1.0)) - acos(u_sunCosMax), 0.0));
+    if (u_lightSelect.y > 0.0 && 4.0*PI*env_pdf(m) > 16.0) gap = 0.0;
+    return gap;
+}
+
 // The density of the light sampling of the sky (the sun and the environment, at infinity) in the direction d: the
 // sky's radiance is estimated by the light sampling, and by the BSDF sampling of escaped rays, combined by MIS. (The
 // light box, a separate light, has its own pair of strategies: see the light box hit and area_pdf.)
@@ -311,6 +352,64 @@ float power_heuristic(float a, float b)
     float a2 = a*a, b2 = b*b;
     return (a2 + b2 > 0.0) ? a2/(a2 + b2) : 0.0;
 }
+
+// ---- LIGHT_GUIDE: the continuation guided towards the lights, through the object
+// The light that reaches a surface through a transmissive object (the shader ball's inner sphere through its glass
+// shell, the ground under a glass) can't be sampled by next-event estimation: the object refracts, and it blocks the
+// shadow ray. Only a continuation that happens to leave towards the light, and to be refracted onto it, brings that
+// light (a caustic): a diffuse surface's BSDF sampling finds the default light box about one time in twenty, so the
+// light comes as rare bright samples, noise that converges slowly. So at the props and the ground (outside media),
+// where the object may stand between them and the light box or the sun (behind_object), the light that arrives from
+// the directions w towards those lights in which the object is the nearest surface (c(w) = 1, otherwise 0) is
+// estimated with the light sample's direction: it's a candidate continuation, weighted f cos / p_light (p_light: the
+// density of the light's sampling; a direction towards the light box is a candidate if it's the light box's sample,
+// towards the sun the sun's, so that each direction has one density); its shadow ray finds its nearest hit (not
+// just any hit), and if that's the object, the path goes on in that direction with the probability
+// LIGHT_GUIDE_P (weighted 1/LIGHT_GUIDE_P), from that hit, or else in the BSDF sample's direction (weighted
+// 1/(1 - LIGHT_GUIDE_P)). The BSDF sample's continuation estimates the rest, the light weighted 1 - c(w): it ends
+// where it meets the object in a direction towards those lights. Through a shell or a pane, refracted only a little,
+// the light sample's direction often still reaches the light. Each of the two estimates is unbiased, and the choice
+// between them is a Russian roulette, so their sum is too. The light sampling itself (next-event estimation, with MIS
+// against the BSDF sampling) is unchanged: where the light is in view, so is the estimate.
+// On the shader ball in the default lighting (1024 spp), the variance over the image: thin-walled water x0.33 (its
+// inner sphere x0.2-0.3, at 11% more time per sample); water x0.83 (the inner sphere where the light box shines
+// through the shell x0.62, but the ground in the ball's shadow x1.24: there the guided paths seldom get past the
+// opaque inner sphere, and the BSDF sample's continuation has fewer paths). With the probability 1/2, water's was
+// x0.99 (the ground in the shadow x1.8).
+const float LIGHT_GUIDE_P = 0.25;
+
+// Whether the object (its bounding sphere, u_lightGuide) may stand between the point p and the light box or the sun:
+// the sphere and the light overlap, seen from p (or p is inside the sphere)
+bool behind_object(vec3 p)
+{
+    vec3 c = u_lightGuide.xyz - p;
+    float d = length(c), R = u_lightGuide.w;
+    if (d <= R) return true;
+    c /= d;
+    // (the angle between c and the direction of a light is at most the sphere's angular radius a plus the light's b:
+    // their cosine is at least cos(a + b) = cos a cos b - sin a sin b)
+    float sa = R/d, ca = sqrt(1.0 - sa*sa);
+    if (u_areaEnabled && u_lightSelect.z > 0.0)
+    {
+        vec3 l = u_areaCenter - p;
+        float h = length(u_areaU + u_areaV), dl = length(l), k = inversesqrt(dl*dl + h*h); // (h: the half diagonal)
+        if (dot(c, l)/dl >= (ca*dl - sa*h)*k) return true;
+    }
+    float cb = u_sunCosMax, sb = sqrt(max(1.0 - cb*cb, 0.0));
+    return u_lightSelect.x > 0.0 && dot(c, u_sunDir) >= ca*cb - sa*sb;
+}
+
+// Which light the direction d from the point p is towards: 1 the light box (its front side), 2 the sun's disk (where
+// the light box isn't in front of it; not a sun of no size, a direction no continuation can take), 0 neither
+int light_toward(vec3 p, vec3 d)
+{
+    if (u_areaEnabled && u_lightSelect.z > 0.0 && dot(p - u_areaCenter, area_normal()) > 0.0 &&
+        area_intersect(p, d) > 0.0) return 1;
+    return (u_lightSelect.x > 0.0 && u_sunCosMax < 1.0 && dot(d, u_sunDir) >= u_sunCosMax) ? 2 : 0;
+}
+
+// Whether the last hit of trace_scene is the object's
+bool object_hit() { return hit_mat == -1 && texelFetch1D(u_attrNormalMat, hit_face.x).w > 0.5; }
 
 /////////////////////////////////////////////////////////////////////////
 // Volumes
@@ -519,6 +618,23 @@ const float AOV_FAR   = 1.0e7;  // the distance of the virtual surface of a chai
 
 float ray_eps(vec3 p) { return 2.0e-4 * max(1.0, maxComponent(abs(p))); }
 
+// (u_aovChains 2) The chain of this pixel, from the texel of u_aovChainTex that it's in: its own, if it's that texel's
+// center (as a preview's paths are, see center_pixel in aov.glsl); otherwise that texel's, or if that one holds none,
+// that of a texel on the side of its center that this pixel is on, if one does
+bool aov_chain_texel(out vec4 t)
+{
+    ivec2 p = ivec2(gl_FragCoord.xy), F = ivec2(u_fullResolution), H = textureSize(u_aovChainTex, 0);
+    ivec2 h = (p*H)/F, d = sign(p - ((2*h + 1)*F)/(2*H));
+    for (int k = 0; k < 4; ++k)
+    {
+        ivec2 o = ivec2(k & 1, k >> 1)*d;
+        if (k > 0 && o == ivec2(0)) continue;
+        t = texelFetch(u_aovChainTex, clamp(h + o, ivec2(0), H - 1), 0);
+        if (t.b < 0.0) return true;
+    }
+    return false;
+}
+
 void main()
 {
     vec2 frag = gl_FragCoord.xy;
@@ -526,10 +642,9 @@ void main()
     rng_seed = rng_path;
 
     // primary ray, with box-filtered pixel jitter and optional thin-lens depth of field (or through the center of the
-    // full-resolution pixel under this one's center: for the AOVs, and preview paths; in integers, see center_pixel in
-    // denoise.glsl)
+    // full-resolution pixel under this one's center: for the AOVs, and preview paths; see center_pixel in aov.glsl)
     bool centered = u_aov || u_preview;
-    ivec2 fp = ((2*ivec2(frag) + 1)*ivec2(u_fullResolution))/(2*ivec2(u_resolution));
+    ivec2 fp = center_pixel(ivec2(frag), u_resolution, u_fullResolution);
     vec2 ndc = centered ? -1.0 + 2.0*(vec2(fp) + 0.5)/u_fullResolution
                         : -1.0 + 2.0*((frag + vec2(rand(rng_seed), rand(rng_seed)) - 0.5)/u_resolution);
     vec3 ro, rd;
@@ -597,7 +712,8 @@ void main()
     // reflection), so that it's the albedo of all that the pixel shows. With the chain's alone, the demodulation
     // (radiance / albedo) divided the reflection, which the chain doesn't tint, by the chain's tint: the gray
     // reflection of a deep blue glass turned yellow (the tint's complement), and the filter spread that around the
-    // silhouettes, where the reflection is strong.
+    // silhouettes, where the reflection is strong. (In a preview, the chains are traced at half resolution: see
+    // u_aovChains.)
     bool  aov_pending = true;
     vec3  aov_albedo = vec3(1.0), aov_normal = vec3(0.0);
     float aov_depth = 0.0;
@@ -631,6 +747,13 @@ void main()
     vec3  sh_sigma_t = vec3(0.0);
     vec3  cont_ro = ro, cont_rd = rd;
     float sample_dist = HUGE_DIST;
+    // the light guide (see LIGHT_GUIDE): whether the light sample's direction is a candidate continuation (its weight,
+    // the throughput before the vertex's continuation), and whether the BSDF sample's continuation ends at the object
+    bool  lg_pending = false;
+#if PT_LIGHT_GUIDE
+    bool  lg_kill = false;
+    vec3  lg_wgt = vec3(0.0), lg_th = vec3(0.0), lg_beta = vec3(0.0);
+#endif
 
     // (shadow rays that may pass through surfaces, see PT_PROBE: they find their nearest hit)
     bool nulls = false, probing = false;
@@ -681,8 +804,8 @@ void main()
         // renderers, this changes only what the camera sees directly, not the lighting).
         int light_sides = !u_areaEnabled ? 0 : kind == RAY_SHADOW ? (sh_area ? 0 : 2) :
                           (bounce > 0 || aov_chain > 0) ? 2 : u_areaVisible ? 1 : 0;
-        bool hit = (kind == RAY_SHADOW && !sh_active) ||
-                   trace_scene(ro, rd, tmax, kind == RAY_SHADOW && !probing, light_sides);
+        bool hit = (kind == RAY_SHADOW && !sh_active && !lg_pending) ||
+                   trace_scene(ro, rd, tmax, kind == RAY_SHADOW && !probing && !lg_pending, light_sides);
 
         if (kind == RAY_SHADOW)
         {
@@ -695,12 +818,41 @@ void main()
             if (!probe)
             {
                 if (!hit) L += sh_contrib;
-                if (terminate_after_shadow) break;
-                kind = RAY_PATH;
-                ro = cont_ro; rd = cont_rd; tmax = HUGE_DIST;
-                continue;
+#if PT_LIGHT_GUIDE
+                // (the light guide, see LIGHT_GUIDE: where the light sample's ray meets the object first, the path
+                // goes on in its direction with the probability LIGHT_GUIDE_P, from that hit, its next vertex;
+                // otherwise in the BSDF sample's)
+                bool lg_take = false;
+                if (lg_pending && hit && object_hit())
+                {
+                    lg_take = rand(rng_seed) < LIGHT_GUIDE_P;
+                    if (!lg_take) { throughput /= 1.0 - LIGHT_GUIDE_P; walk_beta /= 1.0 - LIGHT_GUIDE_P; }
+                }
+                lg_pending = false;
+                if (lg_take)
+                {
+                    throughput = lg_th*lg_wgt/LIGHT_GUIDE_P;
+                    walk_beta = lg_beta*lg_wgt/LIGHT_GUIDE_P;
+                    mis_prev = false; lg_kill = false;
+                    kind = RAY_PATH; tmax = HUGE_DIST;
+                }
+                else
+#endif
+                {
+                    if (terminate_after_shadow) break;
+                    kind = RAY_PATH;
+                    ro = cont_ro; rd = cont_rd; tmax = HUGE_DIST;
+                    continue;
+                }
             }
         }
+#if PT_LIGHT_GUIDE
+        // (the BSDF sample's continuation from where the light guide applies, towards the light box or the sun, ends
+        // where it meets the object, as if it escaped with nothing to bring: that light comes from the light sample's
+        // direction, see LIGHT_GUIDE)
+        if (lg_kill && kind == RAY_PATH && hit && object_hit()) { hit = false; throughput = vec3(0.0); }
+        lg_kill = false;
+#endif
 
         bool vol_vertex = false; // (a scattering event in a medium with a light sample, see med_null)
 #if PT_VOLUMES
@@ -756,6 +908,7 @@ void main()
         vec3  ro_out = ro, ro_in = ro;
         vec3  wiL = Ng, woL = Ng, woW = rd;
         bool  inside = false, vertex_thin = true, walk_vertex = false, valid_sample = false;
+        bool  lg_vertex = false; // (whether the light guide applies here, see LIGHT_GUIDE)
         if (!vol_vertex)
         {
             if (!hit)
@@ -940,6 +1093,14 @@ void main()
             // would leave it in different media, nor from inside the subsurface medium; a shadow ray is only ever in
             // the translucent one)
             cl_null_enabled = nulls && M.geometry_opacity >= 1.0 && !(inside && kind == RAY_PATH && med_subsurface);
+            // (light-aware lobe selection, see openpbr_light_aware: the paths' only; the AOV pass's chain follows the
+            // lobe the paths take most by their albedos)
+            cl_light_gap_base = cl_light_gap_coat = 1.0e9;
+            if (kind == RAY_PATH && !u_aov && !inside)
+            {
+                cl_light_gap_base = light_gap(pW, reflect(rd, nW));
+                if (M.coat_weight > 0.0) cl_light_gap_coat = light_gap(pW, reflect(rd, ncW));
+            }
             openpbr_prepare(wiL, inside);
 #if PT_NULLS
             // (a medium resynchronized above, behind a null boundary, was entered through it as a null event: its walks
@@ -985,6 +1146,13 @@ void main()
                 if (u_aov && mat == MAT_OPENPBR && aov_chain < AOV_CHAIN && clear &&
                     openpbr_specular_chain(wiL, aov_chain > 0, woC, wC))
                 {
+                    // (in a preview, the chain traced at half resolution, see u_aovChains)
+                    vec4 t;
+                    if (u_aovChains == 2 && aov_chain == 0 && aov_chain_texel(t))
+                    {
+                        gl_FragColor = vec4(t.rg, -t.b, t.a);
+                        return;
+                    }
                     aov_chain++;
                     if (!inside && woC.z*wiL.z < 0.0) aov_own += throughput*(cl_albedo - cl_albedo_T);
                     throughput *= wC;
@@ -1033,6 +1201,13 @@ void main()
 
             if (bounce >= u_bounces) break;
 
+#if PT_LIGHT_GUIDE
+            // (the light guide, see LIGHT_GUIDE: at the props and the ground, outside media, where the transmissive
+            // object may be in the way of the light box or the sun)
+            lg_vertex = kind == RAY_PATH && !u_aov && mat != MAT_OPENPBR && !in_dielectric && u_lightGuide.w > 0.0 &&
+                        behind_object(pW);
+#endif
+
             // ---------------- BSDF sample (the only sampling site) ----------------
             // (at the first vertex, with the low-discrepancy numbers: see qmc_vertex)
             cl_qmc = qmc_vertex ? vec3(qmc_lobe, qmc_dir) : vec3(-1.0);
@@ -1056,6 +1231,8 @@ void main()
         // continuation that hits the light box needs it)
         sh_active = false;
         vec3  sh_dirL = vec3(0.0, 0.0, 1.0);
+        vec3  lg_dW = vec3(0.0, 0.0, 1.0); // (its direction in world space, and its light, 1 the light box, 2 the sun,
+        int   lg_light = 0;                // 0 the environment: for LIGHT_GUIDE)
         vec3  Li = vec3(0.0);
         float lp = 0.0;
         vec3  sh_ro = pW, sh_rd = vec3(0.0, 1.0, 0.0);
@@ -1076,10 +1253,11 @@ void main()
                 dW = area_sample(r, sh_tmax, pa);
                 lp = u_lightSelect.z*pa;
                 Li = pa > 0.0 ? u_areaRadiance : vec3(0.0);
+                lg_light = 1;
             }
             else
             {
-                if (x < u_lightSelect.z + u_lightSelect.x) dW = sun_sample(r);
+                if (x < u_lightSelect.z + u_lightSelect.x) { dW = sun_sample(r); lg_light = 2; }
                 else { float unused; dW = env_sample(r, unused); }
                 lp = light_pdf(dW);
                 Li = sky_radiance(dW);
@@ -1087,20 +1265,27 @@ void main()
             // (at a surface: on its outer side, or through it if it's thin-walled; at a scattering event, any direction)
             vec3 dL = worldToLocal(dW, frame);
             bool below = dL.z <= 0.0;  // (the shading frame's z is on the side of Ng)
+            lg_dW = dW; sh_dirL = dL;
             if (lp > 0.0 && maxComponent(Li) > 0.0 &&
                 (vol_vertex || !below || (vertex_thin && openpbr_is_transmissive())))
             {
                 sh_active = true;
-                sh_dirL = dL;
                 sh_ro = vol_vertex ? pW : below ? ro_in : ro_out;
                 sh_rd = dW;
             }
         }
 
+#if PT_LIGHT_GUIDE
+        // the light guide's candidate continuation (see LIGHT_GUIDE): the light sample's direction, if it's towards the
+        // light box or the sun (its shadow ray then finds its nearest hit, and the choice waits for it)
+        lg_pending = lg_vertex && lp > 0.0 && sh_dirL.z > 0.0 && lg_light != 0 && light_toward(pW, lg_dW) == lg_light;
+        if (lg_pending && !sh_active) { sh_contrib = vec3(0.0); sh_ro = ro_out; sh_rd = lg_dW; }
+#endif
+
         // ---------------- evaluate the BSDF (the only evaluation site), for the sampled and the light directions ----
         vec3  f_cont = vec3(0.0), f_light = vec3(0.0), f_cont_sss = vec3(0.0);
         float pdf_cont = 0.0, pdf_light = 0.0;
-        int n_eval = vol_vertex ? 0 : (valid_sample ? 1 : 0) + (sh_active ? 1 : 0);
+        int n_eval = vol_vertex ? 0 : (valid_sample ? 1 : 0) + (sh_active || lg_pending ? 1 : 0);
         for (int k = 0; k < n_eval; ++k)
         {
             bool is_cont = valid_sample && k == 0;
@@ -1130,6 +1315,20 @@ void main()
         }
 
         // ---------------- continuation ----------------
+#if PT_LIGHT_GUIDE
+        if (lg_pending)
+        {
+            // (the light guide's candidate: its weight, and the throughput before this vertex's continuation)
+            lg_wgt = f_light*sh_dirL.z/(lg_light == 1 ? lp : u_lightSelect.x*sun_pdf(lg_dW));
+            float m = maxComponent(lg_wgt);
+            if (bounce > 0 && m > u_fireflyClamp) lg_wgt *= u_fireflyClamp/m;
+            lg_pending = m > 0.0;
+            lg_th = throughput; lg_beta = walk_beta;
+        }
+        // (the BSDF sample's continuation ends where it meets the object towards the light box or the sun)
+        lg_kill = lg_vertex && valid_sample && light_toward(pW, woW) != 0;
+#endif
+
         bool cont = vol_vertex || (valid_sample && pdf_cont > 0.0 && maxComponent(f_cont) > 0.0);
         if (vol_vertex)
         {
@@ -1217,6 +1416,8 @@ void main()
             aov_pending = false;
             aov_albedo = aov_own + throughput; aov_normal = -rd; aov_depth = AOV_FAR;
         }
+        // (a chain traced at half resolution is marked, see u_aovChains)
+        if (u_aovChains == 1 && aov_chain > 0) aov_depth = -aov_depth;
         gl_FragColor = aov_pending ? vec4(L, -1.0)
                                    : vec4(aov_pack_albedo(aov_albedo, aov_in_bulk), aov_pack_normal(aov_normal), aov_depth,
                                           aov_pack_hdr(L));

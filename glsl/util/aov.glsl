@@ -65,6 +65,25 @@ vec3 aov_unpack_hdr(float f)
     return q*exp2(float(int(u >> 18u) - 31));
 }
 
+// The full-resolution pixel (of an image of size full) under the center of pixel q of an image of the given size: the
+// pixel whose center a preview's paths at q go through, and whose AOVs stand for them (in the kernel and the
+// denoiser). In integers, so that the kernel and every pass agree on it: at an even scale, (q + 0.5)*full/size is an
+// integer, and its floor in floating point can be the pixel before it, depending on how it's computed (on an RTX 2080
+// Ti, a division by 300 came out a little low for 59% of the rows of an 825x600 view at k = 2, and a scale of 2
+// computed on the CPU didn't: the albedos that the filter compared were a row away from the paths'). Below half
+// resolution, it's the center of the half-resolution pixel that it's in, where a preview's AOV pass traces the chains
+// through smooth glass exactly (see u_aovChains in kernel.glsl): the other pixels take a neighbor's chain, and a path
+// demodulated by another chain's albedo and emission came out black or white where the chains change from pixel to
+// pixel (the total internal reflections in the shader ball's shell, diamond's facets). (So it can be a pixel and a
+// half from the center of q, as at k = 4: see path_position in denoise.glsl.)
+ivec2 center_pixel(ivec2 q, vec2 size, vec2 full)
+{
+    ivec2 F = ivec2(full), S = ivec2(size), p = ((2*q + 1)*F)/(2*S);
+    if (2*S.x >= F.x && 2*S.y >= F.y) return p;
+    ivec2 H = (F + 1)/2, h = (p*H)/F;
+    return ((2*h + 1)*F)/(2*H);
+}
+
 // Accessors of a packed texel
 bool  aov_background(vec4 t) { return t.a < 0.0; }
 float aov_distance(vec4 t)   { return t.a < 0.0 ? 0.0 : t.b; }

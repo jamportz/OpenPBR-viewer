@@ -37,7 +37,8 @@
 // specialized kernels are kept.
 
 import {
-    ShaderMaterial, WebGLRenderTarget, FloatType, HalfFloatType, RGBAFormat, NearestFilter, Vector2, Vector3, Matrix4,
+    ShaderMaterial, WebGLRenderTarget, FloatType, HalfFloatType, RGBAFormat, NearestFilter, Vector2, Vector3, Vector4,
+    Matrix4,
     CustomBlending, AddEquation, ConstantAlphaFactor, OneMinusConstantAlphaFactor, OrthographicCamera
 } from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
@@ -131,12 +132,17 @@ export class Pathtracer
         // The uniforms shared with the rasterizer (material, lighting, ...) are copied at the start of each sample
         // (see latch), from the live values in shared, as are these values set by the application:
         this.shared = shared;
-        // (lightSelect: the probabilities of sampling the sun, the environment and the light box; cutouts: whether
-        // the material has cutouts, and nullBoundaries: whether it may have null boundaries, an index-matched
-        // transmission (see PT_PROBE in kernel.glsl); bulk: whether it has an interior (transmission or subsurface:
-        // see the medium tracking in kernel.glsl); all three set by setFeatures)
-        this.live = { groundEnabled: true, spectral: false, lightSelect: [0.5, 0.5, 0], cutouts: false,
-                      nullBoundaries: false, bulk: false };
+        // (spectral: whether the material needs spectral rendering, and spectralFilm whether for its thin film (see
+        // interactiveFrame); lightSelect: the probabilities of sampling the sun, the environment and the light box;
+        // cutouts: whether the material has cutouts, and nullBoundaries: whether it may have null boundaries, an
+        // index-matched transmission (see PT_PROBE in kernel.glsl); bulk: whether it has an interior (transmission or
+        // subsurface: see the medium tracking in kernel.glsl); guide: whether the continuations are guided towards
+        // the lights at the props and the ground (for a transmission, see LIGHT_GUIDE in kernel.glsl); chains: whether
+        // the AOV pass may follow chains through smooth glass (a transmission, see drawAov; the last five set by
+        // setFeatures), and focus the object's bounding sphere)
+        this.live = { groundEnabled: true, spectral: false, spectralFilm: false, lightSelect: [0.5, 0.5, 0],
+                      cutouts: false, nullBoundaries: false, bulk: false, guide: false, chains: false,
+                      focus: [0, 0, 0, 1] };
         this.uniforms = {};
         for (const [k, u] of Object.entries(shared)) this.uniforms[k] = { value: cloneValue(u.value) };
         Object.assign(this.uniforms, {
@@ -157,7 +163,10 @@ export class Pathtracer
             u_cutouts:             { value: false },
             u_nullBoundaries:      { value: false },
             u_bulk:                { value: false },
+            u_lightGuide:          { value: new Vector4() },
             u_aov:                 { value: false },
+            u_aovChains:           { value: 0 },
+            u_aovChainTex:         { value: null },
             u_preview:             { value: false },
             u_fullResolution:      { value: new Vector2(1, 1) },
             u_bvh:                 { value: new MeshBVHUniformStruct() },
@@ -184,6 +193,7 @@ export class Pathtracer
         this.scratch = new WebGLRenderTarget(1, 1, opts);
         this.target = new WebGLRenderTarget(1, 1, opts);    // the accumulation: radiance (rgb), squared luminance (a)
         this.aovTarget = new WebGLRenderTarget(1, 1, opts); // the AOVs of its first visible surfaces (see aov.glsl)
+        this.aovChainTarget = new WebGLRenderTarget(1, 1, opts); // (a preview's, at half resolution: see drawAov)
         // the paths of a preview frame (in the lower-left part: it's sized for the finest scale, k = 2)
         this.lowTarget = new WebGLRenderTarget(1, 1, opts);
         this.lowSize = [1, 1];
@@ -203,6 +213,7 @@ export class Pathtracer
         this.interactive = false; // whether the samples to resolve are an interactive frame (else the accumulation)
         this.pathMsPerMpix = 0;   // GPU times per megapixel measured by the timer (0: unknown): of the paths (in
         this.pathGen = -1;        //   large draws, as of this generation),
+        this.aovMsPerMpix = 0;    // ... the AOV pass of a restart,
         this.guideMsPerMpix = 0;  // ... the first-hit pass of an interactive frame,
         this.rasterMsPerMpix = 0; // ... the rasterizer's guide,
         this.postMsPerMpix = 0;   // ... and the reconstruction (upsampling, denoising)
@@ -213,6 +224,7 @@ export class Pathtracer
         this.lowByMpix = new Map(); // ... and of the last frame of each size: Mpixels -> { ms, t, gen }
         this.previewCount = 0;    // preview frames since the last change (see settling)
         this.contentChanged = false; // a change since the last restart that isn't only of the camera
+        this.lastEdit = false;       // whether the last change wasn't only of the camera (see interactiveFrame)
         this.sampleContent = false;  // ... as of the current samples' restart: the history is of another state
         this.samples = 0;         // complete samples of the current state, in the accumulation
         this.row = 0;             // first row of the next band of the current sample
@@ -326,6 +338,9 @@ export class Pathtracer
         this.live.cutouts = has('OPACITY');
         this.live.nullBoundaries = has('NULL_BOUNDARIES');
         this.live.bulk = has('TRANSMISSION') || has('SUBSURFACE');
+        this.live.chains = has('TRANSMISSION');
+        // (not with cutouts or an index-matched transmission, which the light samples pass through)
+        this.live.guide = has('TRANSMISSION') && !this.live.cutouts && !this.live.nullBoundaries;
         if (mask === this.features) return;
         this.features = mask;
         if (!this.compiled) return;
@@ -421,6 +436,7 @@ export class Pathtracer
         {
             this.target.setSize(w, h);
             this.aovTarget.setSize(w, h);
+            this.aovChainTarget.setSize(Math.ceil(w/2), Math.ceil(h/2));
             this.lowTarget.setSize(Math.ceil(w/2), Math.ceil(h/2));
             this.lowByMpix.clear();
             this.denoiser.setSize(w, h);
@@ -440,6 +456,7 @@ export class Pathtracer
         this.restart = true;
         this.previewCount = 0;
         if (!cameraOnly) this.contentChanged = true;
+        this.lastEdit = !cameraOnly;
         if (cautious)
         {
             this.cautious = true;
@@ -493,6 +510,7 @@ export class Pathtracer
             if (!(r.mpix > 0)) continue;
             const m = r.ms/r.mpix;
             if (r.tag === 'guide') this.guideMsPerMpix = smooth(this.guideMsPerMpix, m);
+            else if (r.tag === 'aov') this.aovMsPerMpix = smooth(this.aovMsPerMpix, m);
             else if (r.tag === 'raster') this.rasterMsPerMpix = smooth(this.rasterMsPerMpix, m);
             else if (r.tag === 'post') this.postMsPerMpix = smooth(this.postMsPerMpix, m);
             if (r.gen !== gen) continue;
@@ -732,7 +750,8 @@ export class Pathtracer
             {
                 const r = this.sampleRect || { x0: 0, y0: 0, x1: W, y1: H };
                 this.drawAov(r);
-                aovMs = (this.guideMsPerMpix || 0.1*this.msPerMpix || 3)*(r.x1 - r.x0)*(r.y1 - r.y0)/1e6;
+                const m = this.aovMsPerMpix || this.guideMsPerMpix || 0.1*this.msPerMpix || 3;
+                aovMs = m*(r.x1 - r.x0)*(r.y1 - r.y0)/1e6;
             }
         }
         // bands sized from the measured cost (the count may change between bands; they are rows of the target, or of
@@ -760,19 +779,40 @@ export class Pathtracer
     }
 
     // The AOVs of the first visible surfaces (see aov.glsl), at full resolution, into aovTarget (the pixels of rect, as
-    // regionRect gives them; null: all)
-    drawAov(rect = null)
+    // regionRect gives them; null: all). In a preview (of a material with a transmission), the chains through smooth
+    // glass (see aov_pending in kernel.glsl) are traced at half resolution, into aovChainTarget, and the AOV pass at
+    // full resolution takes them from there (see u_aovChains). Followed at each pixel, they made the pass, which runs
+    // in every preview frame, 10 times as long as an opaque material's (water at 1600 x 1000: 39.5 ms per Mpixel,
+    // against ~4): a warp's pixels wait for its longest chain, and the total internal reflections inside the shader
+    // ball's shell bounce along it, up to AOV_CHAIN surfaces. That left the paths a few milliseconds of a frame: k = 12
+    // in every frame of an orbit, at 12 fps; now 17 ms per Mpixel, k = 3-4, at 15-20 fps. (Without the total internal
+    // reflections, the pass took 11.7 ms per Mpixel, but the shell's wall, guided by its own smooth surface there, was
+    // a gray haze.)
+    drawAov(rect = null, preview = false)
     {
         const U = this.uniforms, W = this.target.width, H = this.target.height;
         const r = rect || { x0: 0, y0: 0, x1: W, y1: H };
         const spectral = U.u_spectral.value;
         U.u_aov.value = true;
         U.u_spectral.value = false;
+        this.timer.begin(preview ? 'guide' : 'aov', (r.x1 - r.x0)*(r.y1 - r.y0)/1e6, this.generation);
+        if (preview && this.live.chains)
+        {
+            const t = this.aovChainTarget, w = t.width, h = t.height;
+            U.u_aovChains.value = 1;
+            this.setSampleUniforms(w, h, AOV_SEED);
+            U.u_bounces.value = 0;
+            this.draw(t, Math.max(0, (r.x0 >> 1) - 1), Math.max(0, (r.y0 >> 1) - 1),
+                      Math.min(w, (r.x1 >> 1) + 2), Math.min(h, (r.y1 >> 1) + 2), 1);
+            U.u_aovChains.value = 2;
+            U.u_aovChainTex.value = t.texture;
+        }
         this.setSampleUniforms(W, H, AOV_SEED);
         U.u_bounces.value = 0;
-        this.timer.begin('guide', (r.x1 - r.x0)*(r.y1 - r.y0)/1e6, this.generation);
         this.draw(this.aovTarget, r.x0, r.y0, r.x1, r.y1, 1);
         this.timer.end();
+        U.u_aovChains.value = 0;
+        U.u_aovChainTex.value = null;
         U.u_aov.value = false;
         U.u_spectral.value = spectral;
         this.renderer.getContext().flush();
@@ -800,7 +840,7 @@ export class Pathtracer
         const rect = this.regionRect(this.sampleCam);
         const lr = rect && { x0: Math.max(0, Math.floor(rect.x0/k) - 2), y0: Math.max(0, Math.floor(rect.y0/k) - 2),
                              x1: Math.min(w, Math.ceil(rect.x1/k) + 2), y1: Math.min(h, Math.ceil(rect.y1/k) + 2) };
-        this.drawAov(rect);
+        this.drawAov(rect, true);
         // the rasterizer's guide, of the same state (unless the setting is off; or with depth of field, which the
         // rasterizer doesn't render; or cutouts, where the AOVs see one surface and the rasterizer blends two)
         this.lowGuide = null;
@@ -816,6 +856,15 @@ export class Pathtracer
         this.previewCount++;
         const U = this.uniforms;
         U.u_preview.value = true;
+        // While the camera moves, and while the previews settle after it stops, the paths of a material that's
+        // spectral only for its dispersion are traced in RGB (at 550 nm; display only, as the previews are): at a path
+        // or two per preview pixel, the wavelengths' colors (spectral_weight: a negative channel at every wavelength,
+        // and 4.4-7 times the second moment of an RGB path's weight per channel) came out as blotches of color, which
+        // the reprojected history kept for many frames, and then the full-resolution samples (see FROM_PREVIEW). In
+        // RGB, the chroma error of an orbit's previews (of the opponent channels, blurred by a Gaussian of 8 pixels)
+        // is a third lower for water and half for diamond. Its colored fringes come with those samples, and during an
+        // edit and its settling (the ring's frames), so that a change of the dispersion shows.
+        U.u_spectral.value = this.live.spectral && (!!ring || (settle && this.lastEdit) || this.live.spectralFilm);
         this.timer.begin('low', spp*(lr ? (lr.x1 - lr.x0)*(lr.y1 - lr.y0) : w*h)/1e6, this.generation, spp);
         for (let i = 0; i < spp; ++i)
         {
@@ -885,6 +934,8 @@ export class Pathtracer
         U.u_cutouts.value = this.live.cutouts;
         U.u_nullBoundaries.value = this.live.nullBoundaries;
         U.u_bulk.value = this.live.bulk;
+        U.u_lightGuide.value.fromArray(this.live.focus);
+        if (!this.live.guide) U.u_lightGuide.value.w = 0;
         U.u_lightSelect.value.fromArray(this.live.lightSelect);
         this.settings = { ...settings };
         this.setCamera(camera);
@@ -934,7 +985,7 @@ export class Pathtracer
         }
         D.resolve(acc, this.samples);
         this.resolvedCam = this.sampleCam;
-        this.displayTex = D.filter(acc, this.sampleCam);
+        this.displayTex = D.filter(acc, this.sampleCam, this.samples);
         this.displayed(this.doneRect);
         return true;
     }

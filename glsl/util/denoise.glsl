@@ -19,6 +19,8 @@
 //     normal and depth edges, and at luminance differences beyond a few standard deviations of the estimate (and
 //     where the light comes from beneath the surface, at albedo edges: see SIGMA_A). The standard deviation shrinks
 //     as samples accumulate, so the filter fades away as the image converges.
+//  11 NOISE: the noise of the resolved image, per block of pixels. ATROUS shows its filtering only where the noise is
+//     below a limit: elsewhere the image is the resolved one, its grain as it is.
 //
 // While it changes (preview frames: paths at one pixel in k x k, see Pathtracer.interactiveFrame):
 //   7 OUTLIERS: the paths' illumination, with the outliers (fireflies: brighter than twice all but one of their
@@ -137,13 +139,7 @@ bool same_albedo(vec4 a, vec4 b)
 // (Frosted glass counts as lit from beneath its surface: its previews changed 8% less, and were 1% further from it.)
 const float BULK_N_ATROUS = 8.0, BULK_N_UPSAMPLE = 2.0, BULK_N_PREVIEW = 0.5;
 
-// The full-resolution pixel (of an image of size full) under the center of pixel q of an image of the given size: the
-// pixel whose center a preview's paths at q go through, and whose AOVs stand for them (as in the kernel). In integers,
-// so that the kernel and every pass agree on it: at an even scale, (q + 0.5)*full/size is an integer, and its floor in
-// floating point can be the pixel before it, depending on how it's computed (on an RTX 2080 Ti, a division by 300 came
-// out a little low for 59% of the rows of an 825x600 view at k = 2, and a scale of 2 computed on the CPU didn't: the
-// albedos that the filter compared were a row away from the paths'). The kernel computes it in the same way.
-ivec2 center_pixel(ivec2 q, vec2 size, vec2 full) { return ((2*q + 1)*ivec2(full))/(2*ivec2(size)); }
+// (center_pixel, the full-resolution pixel of a preview's pixel: see aov.glsl)
 
 // the color of unit luminance with the chromaticity of c (white for black)
 vec3 chroma(vec3 c) { float l = lum(c); return l > 1.0e-6 ? c/l : vec3(1.0); }
@@ -299,9 +295,9 @@ void main()
     o_normal = vec4(aov_normal(aov), aov_background(aov) ? 0.0 : aov.r); // (w: the albedo, packed, see SIGMA_A)
 }
 
-#elif PASS == 3 || PASS == 9
+#elif PASS == 3 || PASS == 9 || PASS == 11
 
-uniform sampler2D u_input;         // preparation (and OUTLIERS): the resolved image (a: sample count), else:
+uniform sampler2D u_input;         // preparation (and OUTLIERS, NOISE): the resolved image (a: sample count), else:
                                    // illumination (a: variance)
 uniform sampler2D u_moments;       // x, y: luminance moments (of the color), z: distance
 uniform sampler2D u_normal;
@@ -318,7 +314,51 @@ bool same_surface(ivec2 r, vec3 n, float z, vec4 aov_p)
            same_albedo(aov_p, texelFetch(u_aov, r, 0));
 }
 
-#if PASS == 9
+const int NOISE_BLOCK = 16;        // pixels across a block of NOISE
+
+#if PASS == 11
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// The noise of the resolved image, per block of NOISE_BLOCK x NOISE_BLOCK pixels: the sum of the standard errors of
+// its pixels' luminance (r), and the sum of their luminance (g). Their ratio, over the blocks around a pixel, is the
+// noise there (see noise_at), and the last iteration of ATROUS filters only where it's below a limit: the denoising is
+// delayed, region by region, until the samples give it something to work with.
+// Above it, the filter does harm. Where a pixel's light comes from a few rare bright samples (through glass, in a
+// caustic), it can't tell their clusters from detail, nor detail from them: it draws blotches that aren't there, and
+// smears the edges that the eye already makes out in the grain. (The light box seen on the inner sphere through a
+// shell of water is plain in the samples at 64 spp, and was a smudge in their filtered image.) Grain looks like what
+// it is; blotches look like a wrong image.
+// (Standard errors, not variances: a single firefly, whose standard error is about its own share of the light, then
+// counts by that share. In a mean of variances it outweighs all the pixels around it, and cut a round hole in the
+// filtering of a clean surface. And where most pixels haven't drawn any of the rare samples, the ratio tends to 1.)
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+void main()
+{
+    ivec2 b = ivec2(gl_FragCoord.xy)*NOISE_BLOCK;
+    float se = 0.0, l = 0.0;
+    for (int j = 0; j < NOISE_BLOCK; ++j)
+        for (int i = 0; i < NOISE_BLOCK; ++i)
+        {
+            ivec2 q = b + ivec2(i, j);
+            if (any(greaterThanEqual(q, ivec2(u_size)))) continue;
+            vec4 m = texelFetch(u_moments, q, 0);
+            if (m.z <= 0.0) continue; // (the background)
+            vec4 c = texelFetch(u_input, q, 0);
+            l += m.x;
+            if (c.a >= 2.0) se += sqrt(max(m.y - m.x*m.x, 0.0)/(c.a - 1.0));
+            else
+            {
+                // (a single sample says nothing of its spread: the differences of the illumination to the next pixels)
+                vec4 cx = texelFetch(u_input, min(q + ivec2(1, 0), ivec2(u_size) - 1), 0);
+                vec4 cy = texelFetch(u_input, min(q + ivec2(0, 1), ivec2(u_size) - 1), 0);
+                float d = 0.5*(abs(lum(cx.rgb - c.rgb)) + abs(lum(cy.rgb - c.rgb)));
+                se += 0.7071*d*lum(aov_albedo(texelFetch(u_aov, q, 0)));
+            }
+        }
+    gl_FragColor = vec4(se, l, 0.0, 1.0);
+}
+
+#elif PASS == 9
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Outliers of the resolved image (fireflies). Each pixel's excess, the illumination to be moved from it to its
 // neighbors on the same surface (5x5), in shares in proportion to share_weight (a: the sum of their weights; 0: none),
@@ -383,6 +423,7 @@ void main()
 uniform int   u_step;
 uniform int   u_iteration;         // 0: preparation (demodulate, estimate the variance), 1..u_last: filter (the last remodulates)
 uniform int   u_last;
+uniform float u_lastWeight;        // ... whose filtering is blended with its input by this weight (see stillIterations)
 uniform float u_sigmaL;            // luminance edge-stopping, in standard deviations
 uniform float u_sigmaN;            // normal edge-stopping exponent
 uniform float u_sigmaZ;            // depth edge-stopping, relative to the local depth gradient
@@ -396,6 +437,10 @@ uniform vec2  u_aovSize;           // the AOVs' size, the full resolution (a pre
 uniform bool  u_outliers;          // preparation: move the outliers' excess to their neighbors (see OUTLIERS)
 uniform sampler2D u_excess;        // ... each pixel's excess (a: the sum of the weights of the neighbors it's shared
                                    // among; 0: none)
+uniform float u_noiseLimit;        // the last iteration: the noise below which the image is filtered (see NOISE; 0: it's
+                                   // filtered everywhere)
+uniform sampler2D u_noise;         // ... the noise, per block
+uniform sampler2D u_unfiltered;    // ... the resolved image
 #ifdef SECOND
 uniform sampler2D u_second;        // with the guide (the input is then the paths' difference from it, which may be
                                    // negative; u_moments.w: the guide's luminance), the guide's illumination and the
@@ -466,6 +511,24 @@ float initial_variance(ivec2 q, vec4 c)
     return var/N;
 }
 
+// the noise of the resolved image around pixel p (see NOISE): the standard error of its pixels' luminance relative to
+// their luminance, over the 4x4 nearest blocks with cubic B-spline weights (so it varies smoothly from pixel to pixel)
+float noise_at(ivec2 p)
+{
+    vec2 x = (vec2(p) + 0.5)/float(NOISE_BLOCK) - 0.5, f = fract(x);
+    ivec2 b = ivec2(floor(x)) - 1, size = textureSize(u_noise, 0);
+    vec2 g = 1.0 - f, w[4];
+    w[0] = g*g*g/6.0;
+    w[1] = (4.0 + f*f*(3.0*f - 6.0))/6.0;
+    w[2] = (4.0 + g*g*(3.0*g - 6.0))/6.0;
+    w[3] = f*f*f/6.0;
+    vec2 s = vec2(0.0);
+    for (int j = 0; j < 4; ++j)
+        for (int i = 0; i < 4; ++i)
+            s += w[i].x*w[j].y*texelFetch(u_noise, clamp(b + ivec2(i, j), ivec2(0), size - 1), 0).xy;
+    return s.x/max(s.y, 1.0e-6);
+}
+
 // The illumination c at p (of distance z), less its own excess, plus its share of the excess of each outlier among its
 // neighbors (see OUTLIERS)
 vec3 redistribute(ivec2 p, vec3 c, float z)
@@ -507,6 +570,19 @@ void main()
     {
         gl_FragColor = last ? vec4(cp.rgb*albp, 1.0) : cp;
         return;
+    }
+    // how much of the filtering to show: none where the noise is over the limit, fading in below it (see NOISE)
+    float shown = 1.0;
+    vec3 unfiltered = vec3(0.0);
+    if (last && u_noiseLimit > 0.0)
+    {
+        shown = 1.0 - smoothstep(0.67*u_noiseLimit, 1.33*u_noiseLimit, noise_at(p));
+        unfiltered = texelFetch(u_unfiltered, p, 0).rgb;
+        if (shown <= 0.0)
+        {
+            gl_FragColor = vec4(unfiltered*albp + demod_emission(p), 1.0);
+            return;
+        }
     }
     // (a pixel lit from beneath its surface: the albedo edge-stopping, and a looser normal one, see SIGMA_A)
     vec4 ap = filter_aov(p);
@@ -606,6 +682,7 @@ void main()
 #else
     I = rechroma(I, C);
 #endif
+    if (last) I = mix(unfiltered, mix(cp.rgb, I, u_lastWeight), shown);
     gl_FragColor = last ? vec4(I*albp + demod_emission(p), 1.0) : vec4(I, sumV/(sumW*sumW));
 }
 #endif // PASS 3
@@ -672,7 +749,9 @@ void main()
         {
             ivec2 q = q0 + ivec2(i, j);
             if (any(lessThan(q, ivec2(0))) || any(greaterThanEqual(q, ivec2(u_lowSize)))) continue;
-            vec2 d = abs(vec2(q) - x);
+            // (from the pixel that q's paths went through, see center_pixel: up to a pixel and a half from the center
+            // of q)
+            vec2 d = abs(vec2(p - center_pixel(q, u_lowSize, u_size)))*r;
             float ws = max(0.0, 1.0 - d.x/1.5)*max(0.0, 1.0 - d.y/1.5);
             if (ws <= 0.0) continue;
             vec4 mq = texelFetch(u_lowMoments, q, 0);
@@ -738,6 +817,11 @@ vec3 guide_illum(ivec2 p, vec3 alb) { return u_guided ? texelFetch(u_guide, p, 0
 
 // the full-resolution pixel whose center pixel q of an image of the given size stands for (as in the kernel)
 ivec2 full_pixel(ivec2 q, vec2 size) { return center_pixel(q, size, u_size); }
+
+// where the paths of pixel q of an image of the given size went through, in its texel-center coordinates: the center
+// of full_pixel, up to a pixel and a half (of full resolution) from the center of q (see center_pixel; and the size is
+// ceil(W/k), so even at an odd scale k the offset varies across the image, up to half a pixel)
+vec2 path_position(ivec2 q, vec2 size) { return (vec2(full_pixel(q, size)) + 0.5)*size/u_size - 0.5; }
 
 // whether preview pixel r is a neighbor of a pixel of normal n and AOVs aov_q on the same surface (its AOVs: ar): of a
 // normal within 37 degrees (60 where lit from beneath the surface, see SIGMA_A) and a similar albedo
@@ -956,13 +1040,26 @@ void main()
         vec2 x = (cl.xy/cl.w*0.5 + 0.5)*u_prevSize - 0.5; // (texel-center coordinates in the history)
         if (cl.w > 0.0 && all(greaterThan(x, vec2(-1.0))) && all(lessThan(x, u_prevSize)))
         {
+            // (between the history pixels whose paths bracket x, see path_position: interpolated as though each
+            // pixel's paths were at its center, the history drifted by their offset in every frame, up to 32 times
+            // over, which smeared the previews' shading by several pixels)
             ivec2 i0 = ivec2(floor(x));
-            vec2 f = x - floor(x);
+            i0 -= ivec2(greaterThan(path_position(i0, u_prevSize), x));
+            vec2 a0 = path_position(i0, u_prevSize), a1 = path_position(i0 + 1, u_prevSize);
+            vec2 f = clamp((x - a0)/max(a1 - a0, vec2(1.0e-3)), 0.0, 1.0);
             float tol = 4.0*pixel_footprint(u_invProjection)*(u_size.y/u_prevSize.y)*z + 2.0e-3*z;
-            float wsum = 0.0;
-            for (int k = 0; k < 4; ++k)
+            // A finer history (the image of the full-resolution samples, when the view starts to move) is averaged over
+            // the preview pixel's footprint, by a tent as wide as two of them. With the 4 nearest of its pixels, the
+            // noise of a still of few samples came into the previews as that of k x k times fewer than it has, and they
+            // trust it as up to u_maxHistory samples: spectral noise made patches of color on glass.
+            float fine = u_prevSize.x/u_lowSize.x;
+            bool footprint = fine >= 1.5;
+            int r0 = footprint ? 1 - int(ceil(fine)) : 0, r1 = footprint ? int(ceil(fine)) : 1;
+            float wsum = 0.0, w2 = 0.0;
+            for (int j = r0; j <= r1; ++j)
+            for (int i = r0; i <= r1; ++i)
             {
-                ivec2 o = ivec2(k & 1, k >> 1);
+                ivec2 o = ivec2(i, j);
                 ivec2 r = i0 + o;
                 if (any(lessThan(r, ivec2(0))) || any(greaterThanEqual(r, ivec2(u_prevSize)))) continue;
                 vec4 pm = texelFetch(u_prevMoments, r, 0);
@@ -972,12 +1069,22 @@ void main()
                 vec3 nr = safe_normalize(nr4.xyz);
                 if (abs(dot(n, Xr - X)) > tol || dot(n, nr) < 0.5) continue;
                 float w = (o.x == 1 ? f.x : 1.0 - f.x) * (o.y == 1 ? f.y : 1.0 - f.y);
+                if (footprint)
+                {
+                    vec2 d = max(1.0 - abs(vec2(r) - x)/fine, vec2(0.0));
+                    w = d.x*d.y;
+                }
                 if (bulk) w *= albedo_weight(log_alb, vec4(nr4.w, 0.0, 0.0, 0.0));
                 h += w*texelFetch(u_prevColor, r, 0);
                 hm += w*pm.xy;
                 wsum += w;
+                w2 += w*w;
             }
-            if (wsum > 1.0e-3) { h /= wsum; hm /= wsum; }
+            if (wsum > 1.0e-3)
+            {
+                h /= wsum; hm /= wsum;
+                if (footprint) h.a *= wsum*wsum/w2; // (the samples of all those pixels)
+            }
             else h = vec4(0.0);
         }
     }

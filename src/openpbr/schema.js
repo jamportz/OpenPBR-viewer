@@ -132,11 +132,13 @@ export function packParams(params, out)
     return out;
 }
 
-// Whether the material needs spectral (hero wavelength) rendering in the pathtracer
-export function needsSpectral(params, bindings = [])
+// Whether the material needs spectral (hero wavelength) rendering in the pathtracer: for its dispersion or its thin
+// film; with filmOnly, for its thin film (whose colors are interference at each wavelength: a path at a single one has
+// none, while without dispersion each wavelength only bends a little less or more)
+export function needsSpectral(params, bindings = [], filmOnly = false)
 {
     const textured = name => bindings.some(b => b.param === name);
-    const disp = (params.transmission_dispersion_scale > 0 || textured('transmission_dispersion_scale')) &&
+    const disp = !filmOnly && (params.transmission_dispersion_scale > 0 || textured('transmission_dispersion_scale')) &&
                  (params.transmission_weight > 0 || textured('transmission_weight'));
     const film = params.thin_film_weight > 0 || textured('thin_film_weight');
     return disp || film;
